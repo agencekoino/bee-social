@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="shopify-api-key" content="62e51040bd0614163cfccde1ee4df6ab">
+<title>Bee Social</title>
+<script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#F4F1EA;font-family:'Instrument Sans',system-ui,sans-serif;font-weight:500;color:#111;-webkit-font-smoothing:antialiased}
+a{color:#111}a:hover{color:#4A4A4A}
+button,select,textarea,input{font-family:inherit;color:#111}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #111;outline-offset:2px}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{display:flex;min-height:100vh}
+nav.side{flex:0 0 200px;padding:24px 12px;background:#111;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:700;font-size:16px;color:#fff}
+.menu{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.menu button{all:unset;cursor:pointer;padding:8px 12px;border-radius:12px;color:#BDBDBD;display:flex;justify-content:space-between;align-items:center}
+.menu button[aria-current=page]{background:#fff;color:#111;font-weight:700}
+.menu button:focus-visible{outline:2px solid #F5B800}
+.pastille{background:#F5B800;color:#111;border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;font-weight:700}
+.side-foot{margin-top:auto;padding:0 12px;font-size:12px;line-height:18px;color:#9A9A9A}
+main{flex:1 1 auto;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.sous{margin:4px 0 0;font-size:14px;color:#4A4A4A}
+.pill{font-size:12px;color:#4A4A4A;background:#fff;border:1px solid #E5E5E5;border-radius:999px;padding:0 12px;line-height:30px;white-space:nowrap}
+.pill button{all:unset;cursor:pointer;text-decoration:underline;color:#111}
+select{height:40px;border:1px solid #E5E5E5;border-radius:999px;padding:0 16px;font-size:14px;font-weight:600;background:#fff}
+.alerte{background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
+.alerte b{color:#F5B800}
+.row{display:flex;gap:16px;align-items:stretch;flex:1 1 auto}
+.carte{background:#fff;border:1px solid #E5E5E5;border-radius:24px}
+.col{height:calc(100vh - 150px);min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.liste{flex:0 0 312px}
+.conv{flex:1 1 420px;min-width:0}
+aside{flex:0 1 320px;min-width:260px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;height:calc(100vh - 150px);min-height:560px}
+.tabs{display:flex;gap:4px;padding:12px;border-bottom:1px solid #E5E5E5}
+.tabs button{flex:1 1 0;border:0;border-radius:999px;height:36px;padding:0 8px;font-size:12px;font-weight:600;background:#F5F5F7;color:#333}
+.tabs button[aria-selected=true]{background:#111;color:#fff;font-weight:700}
+.recherche{padding:8px 12px 0}
+.recherche input{width:100%;height:36px;border:1px solid #E5E5E5;border-radius:999px;padding:0 14px;font-size:14px}
+.items{overflow-y:auto;flex:1 1 auto;padding:8px}
+.item{width:100%;text-align:left;border:0;border-radius:12px;background:#fff;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.item:hover{background:#FAF8F3}
+.item[aria-current=true]{background:#FFF6D6}
+.av{position:relative;flex:0 0 40px;height:40px;border-radius:999px;background:#F5F5F7;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.av i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:999px;border:2px solid #fff;color:#fff;font-size:8px;font-weight:700;font-style:normal;display:flex;align-items:center;justify-content:center}
+.it-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.it-l1{display:flex;align-items:center;gap:8px}
+.it-nom{flex:1 1 auto;font-size:14px;font-weight:700}
+.it-h{flex:0 0 auto;font-size:12px;color:#6B6B6B}
+.it-ap{font-size:14px;color:#4A4A4A}
+.tag{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:0 8px;line-height:22px;white-space:nowrap}
+.tag.j{background:#F5B800}.tag.n{background:#111;color:#fff}.tag.g{background:#F5F5F7}
+.vide{margin:0;padding:48px 16px;text-align:center;font-size:14px;color:#6B6B6B}
+.c-tete{padding:16px 20px;border-bottom:1px solid #E5E5E5;display:flex;align-items:center;gap:12px}
+.rond{flex:0 0 auto;border:1px solid #E5E5E5;background:#fff;border-radius:999px;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.btn2{flex:0 0 auto;border:1px solid #111;background:#fff;border-radius:999px;height:40px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn1{border:0;background:#F5B800;color:#111;border-radius:999px;height:48px;padding:0 28px;font-size:16px;font-weight:700;white-space:nowrap}
+.btn-n{border:0;background:#111;color:#fff;border-radius:999px;height:44px;padding:0 24px;font-size:16px;font-weight:700;white-space:nowrap}
+.fil{flex:1 1 auto;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.bul{max-width:80%;white-space:pre-wrap;word-wrap:break-word}
+.bul .t{padding:12px 16px;font-size:16px;line-height:1.45}
+.bul .m{font-size:12px;color:#6B6B6B;margin-top:4px}
+.bul.c{align-self:flex-start}.bul.c .t{background:#F5F5F7;border-radius:12px 12px 12px 4px}
+.bul.o{align-self:flex-end}.bul.o .t{background:#111;color:#fff;border-radius:12px 12px 4px 12px}.bul.o .m{text-align:right}
+.voirtout{align-self:center;border:0;background:transparent;text-decoration:underline;font-size:14px;font-weight:600}
+.repondre{border-top:1px solid #E5E5E5;padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.note{display:flex;gap:8px;align-items:flex-start;background:#F5F5F7;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
+.lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lab label{font-size:14px;font-weight:700}
+.lien{border:0;background:transparent;font-size:14px;font-weight:600;text-decoration:underline;padding:8px 0}
+textarea{width:100%;border:1px solid #E5E5E5;border-radius:12px;padding:12px 16px;font-size:16px;line-height:1.45;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:0 0 auto;border:1px solid #E5E5E5;background:#fff;border-radius:999px;height:36px;padding:0 14px;font-size:12px;font-weight:600;white-space:nowrap}
+.sig{border:1px solid #E5E5E5;border-radius:12px;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.sig pre{margin:0;font-family:inherit;font-size:13px;line-height:19px;white-space:pre-wrap;color:#4A4A4A}
+.bas{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:4px 0;font-size:14px;color:#333;min-height:44px}
+.switch span{width:36px;height:20px;border-radius:999px;background:#D9D9D9;position:relative;flex:0 0 auto;transition:background .15s}
+.switch span::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:999px;background:#fff;transition:left .15s}
+.switch[aria-checked=true] span{background:#111}.switch[aria-checked=true] span::after{left:18px}
+.bloc{padding:20px;display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.eyebrow{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A6700}
+h3{margin:6px 0 0;font-size:14px;font-weight:700}
+.grille{display:grid;grid-template-columns:100px minmax(0,1fr);row-gap:6px;font-size:14px}
+.grille span:nth-child(odd){color:#6B6B6B}
+.badge{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:0 12px;line-height:26px}
+.badge.ok{background:#E9F4EC;color:#1E6B34}.badge.no{background:#F5F5F7;font-weight:600}
+.nt{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px solid #F0F0F0}
+.nt span:first-child{font-size:14px;line-height:1.45}.nt span:last-child{font-size:12px;color:#6B6B6B}
+.ajout{display:flex;gap:8px}
+.ajout input{flex:1 1 auto;min-width:0;height:40px;border:1px solid #E5E5E5;border-radius:12px;padding:0 12px;font-size:14px}
+.sr{position:absolute;left:-9999px}
+.page{padding:24px;display:flex;flex-direction:column;gap:16px;max-width:880px}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #F0F0F0;flex-wrap:wrap}
+.ligne:last-child{border-bottom:0}
+.champ{display:flex;align-items:center;gap:8px;font-size:14px}
+.champ input{width:72px;height:40px;border:1px solid #E5E5E5;border-radius:12px;padding:0 10px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;z-index:9}
+.mob{display:none}
+@media (max-width:760px){
+nav.side{display:none}
+.mob{display:flex}
+main{padding:12px}
+h1{font-size:26px}
+.row{flex-direction:column}
+.col,aside{height:auto;min-height:0;flex:0 0 auto !important;min-width:0}
+.liste .items{max-height:none}
+.m-hide{display:none !important}
+.mobnav{display:flex;gap:6px;overflow-x:auto}
+.mobnav button{flex:0 0 auto;border:1px solid #E5E5E5;background:#fff;border-radius:999px;height:36px;padding:0 14px;font-size:13px;font-weight:600}
+.mobnav button[aria-current=page]{background:#111;color:#fff;border-color:#111}
+.conv .fil{max-height:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Bee Social">
+  <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="#F5B800" stroke-width="3"/></svg>Bee Social</div>
+  <div class="menu" id="menu"></div>
+  <div class="side-foot" id="sidefoot">E-mail bonjour@ relié<br>Réseaux sociaux : à relier</div>
+</nav>
+<main id="main"><p class="vide">Chargement…</p></main>
+</div>
+<script>
+'use strict';
+const API = 'https://eckiwsdwbueqrlsymjqh.supabase.co/functions/v1/social-api';
+const NETS = {mail:{label:'E-mail',abbr:'@',color:'#8A6700'},ig:{label:'Instagram',abbr:'IG',color:'#C13584'},fb:{label:'Facebook',abbr:'FB',color:'#1877F2'},tt:{label:'TikTok',abbr:'TT',color:'#111'},pi:{label:'Pinterest',abbr:'P',color:'#C8102E'},x:{label:'X',abbr:'X',color:'#4A4A4A'},th:{label:'Threads',abbr:'TH',color:'#4A4A4A'},wa:{label:'WhatsApp',abbr:'WA',color:'#1E7F45'}};
+const CAT = {probleme:'Litige',suivi:'Suivi colis',avant_achat:'Avant achat',revendeur:'Pro',facture:'Facture',autre:'',reponse:''};
+const S = {page:'messages', vue:'ouverts', net:'all', q:'', mails:null, sel:null, data:null, prop:null, props:{}, drafts:{}, notes:null, noteDraft:'', client:undefined, etat:null, reglages:null, saved:[], sigOpen:false, toutVoir:false, mob:'list', envoi:false, validations:null};
+
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const eur = (n) => (Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
+const prenom = (m) => { const n = (m?.de_nom||'').trim().split(/\s+/)[0]; return n && !/@/.test(n) ? n.charAt(0).toUpperCase()+n.slice(1).toLowerCase() : ''; };
+function quand(d){ if(!d) return ''; const t=new Date(d), s=(Date.now()-t)/1000; if(s<3600) return Math.max(1,Math.round(s/60))+' min'; if(s<86400) return Math.round(s/3600)+' h'; if(s<86400*7) return Math.round(s/86400)+' j'; return t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); }
+const heure = (d) => d ? new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
+
+async function jeton(){ try { return await shopify.idToken(); } catch(e){ return ''; } }
+async function appel(action, params={}, ia=false){
+  const r = await fetch(API + (ia ? '?f=ia' : ''), {method:'POST', headers:{'content-type':'application/json','x-jeton-shopify': await jeton()}, body: JSON.stringify({action, ...params})});
+  const j = await r.json().catch(()=>({erreur:'Réponse illisible du serveur.'}));
+  if (!r.ok || j.erreur) { const e = new Error(j.erreur || 'Erreur ' + r.status); e.code = j.code; throw e; }
+  return j;
+}
+const appelIa = (a,p) => appel(a,p,true);
+
+/* ---------- Données ---------- */
+async function demarrer(){
+  try {
+    S.etat = await appel('etat');
+  } catch(e){
+    $('#main').innerHTML = `<div class="carte bloc" style="max-width:560px"><p class="eyebrow">Bee Social</p><b>${esc(e.code==='cle_absente' ? 'Dernière étape : la clé secrète de Bee Social doit être ajoutée dans Supabase.' : 'Bee Social ne répond pas.')}</b><span style="font-size:14px;color:#4A4A4A">${esc(e.message)}</span><button class="btn2" style="align-self:flex-start" onclick="location.reload()">Réessayer</button></div>`;
+    return;
+  }
+  if (!S.etat.nom) return choisirNom();
+  appelIa('reglages').then(r => { S.reglages = r.reglages; S.estJules = r.estJules; rendre(); }).catch(()=>{});
+  appel('reponses_types').then(r => { S.saved = (r.reponses||[]).filter(x => x.statut === 'validee'); S.toutesReponses = r.reponses||[]; if (S.page==='messages') rendreReponse(); }).catch(()=>{});
+  await charger();
+}
+function choisirNom(){
+  $('#main').innerHTML = `<div class="carte bloc" style="max-width:480px"><p class="eyebrow">Bienvenue</p><b style="font-size:18px">Qui utilise Bee Social sur ce compte ?</b><div style="display:flex;gap:8px;flex-wrap:wrap">${(S.etat.equipe||['Jules','Mathieu']).map(n=>`<button class="btn2" data-nom="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-nom]').forEach(b => b.onclick = async () => { await appel('moi',{nom:b.dataset.nom}); demarrer(); });
+}
+async function charger(garder){
+  S.mails = null; if (S.page==='messages') rendre();
+  try {
+    const r = await appel('mails', {filtre: S.vue, q: S.q || undefined});
+    S.mails = r.mails || []; S.compteurs = r.compteurs || {};
+    if (!garder || !S.mails.find(m => m.id === S.sel)) S.sel = S.mails[0]?.id ?? null;
+    const ids = S.mails.slice(0,200).map(m => m.id);
+    if (ids.length) appelIa('propositions',{ids}).then(x => { S.props = x.propositions || {}; if (x.reglages) S.reglages = {...(S.reglages||{}), ...x.reglages}; rendreListe(); rendreTete(); }).catch(()=>{});
+  } catch(e){ S.mails = []; toast(e.message); }
+  rendre();
+  if (S.sel) ouvrir(S.sel, true);
+}
+async function ouvrir(id, sansVue){
+  S.sel = id; S.data = null; S.prop = null; S.client = undefined; S.notes = null; S.toutVoir = false;
+  if (!sansVue) S.mob = 'conv';
+  rendre();
+  try {
+    const [d, p] = await Promise.all([appel('mail',{id}), appelIa('proposition',{id}).catch(()=>({}))]);
+    if (S.sel !== id) return;
+    S.data = d; S.prop = p.proposition || null;
+    if (S.drafts[id] === undefined && S.prop && S.prop.statut === 'proposee' && S.prop.texte) S.drafts[id] = S.prop.texte;
+    rendreConv(); rendreClient();
+    chargerClient(d.mail); chargerNotes(d.mail);
+  } catch(e){ toast(e.message); }
+}
+async function chargerClient(m){
+  const email = String(m.de_email||'').toLowerCase();
+  try {
+    const r = await fetch('shopify:admin/api/graphql.json', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({query:`query($q:String!){customers(first:1,query:$q){nodes{id displayName numberOfOrders createdAt tags amountSpent{amount} defaultPhoneNumber{phoneNumber} defaultAddress{city zip} orders(first:5,sortKey:CREATED_AT,reverse:true){nodes{id name createdAt displayFulfillmentStatus displayFinancialStatus totalPriceSet{shopMoney{amount}} lineItems(first:3){nodes{title quantity}} fulfillments(first:2){trackingInfo{number url company}}}}}}}`, variables:{q:`email:${email}`}})});
+    const j = await r.json();
+    if (S.data?.mail?.id !== m.id) return;
+    S.client = j?.data?.customers?.nodes?.[0] || null;
+  } catch(e){ S.client = {erreur:true}; }
+  rendreClient();
+}
+async function chargerNotes(m){
+  try { const r = await appelIa('notes',{contact:m.de_email}); if (S.data?.mail?.id === m.id) S.notes = r.notes || []; } catch(e){ S.notes = []; }
+  rendreClient();
+}
+
+/* ---------- Actions ---------- */
+async function envoyer(){
+  const id = S.sel, texte = (S.drafts[id]||'').trim();
+  if (texte.length < 5 || S.envoi) return;
+  S.envoi = true; rendreReponse();
+  try {
+    await appel('repondre',{id, texte});
+    appelIa('ecartee',{id}).catch(()=>{});
+    delete S.drafts[id]; toast('Réponse envoyée depuis bonjour@');
+    S.mails = S.mails.filter(m => m.id !== id); S.sel = S.mails[0]?.id ?? null; S.envoi = false;
+    rendre(); if (S.sel) ouvrir(S.sel, true);
+  } catch(e){ S.envoi = false; rendreReponse(); toast(e.message); }
+}
+async function terminer(){
+  const id = S.sel;
+  try { await appel('maj_mail',{id, statut: S.vue === 'archive' ? 'a_traiter' : 'archive'}); toast(S.vue === 'archive' ? 'Remis à traiter' : 'Classé sans réponse');
+    S.mails = S.mails.filter(m => m.id !== id); S.sel = S.mails[0]?.id ?? null; rendre(); if (S.sel) ouvrir(S.sel, true);
+  } catch(e){ toast(e.message); }
+}
+async function basculerAuto(){
+  if (!S.prop) return toast("Gemini n'a pas encore préparé de réponse pour ce message.");
+  const v = !S.prop.auto;
+  try { await appelIa('auto',{id:S.sel, auto:v}); S.prop.auto = v; if (S.props[S.sel]) S.props[S.sel].auto = v; rendreReponse(); rendreListe(); } catch(e){ toast(e.message); }
+}
+async function ajouterNote(){
+  const t = S.noteDraft.trim(); if (t.length < 2) return;
+  try { await appelIa('ajouter_note',{contact:S.data.mail.de_email, texte:t}); S.noteDraft=''; chargerNotes(S.data.mail); } catch(e){ toast(e.message); }
+}
+
+/* ---------- Rendu ---------- */
+function compteOuverts(){ return (S.compteurs?.a_traiter||0) + (S.compteurs?.en_cours||0); }
+function rendreMenu(){
+  const items = [['messages','Messages', S.etat ? (S.etat.compteurs?.aTraiter||0) : 0],['accords','Accords',S.etat?.compteurs?.validations||0],['reponses','Réponses enregistrées',0],['reglages','Réglages',0]];
+  $('#menu').innerHTML = items.map(([k,l,n]) => `<button data-page="${k}" ${S.page===k?'aria-current="page"':''}><span class="one">${l}</span>${n?`<span class="pastille">${n}</span>`:''}</button>`).join('');
+  $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => aller(b.dataset.page));
+  const s = S.etat?.synchro;
+  $('#sidefoot').innerHTML = `E-mail bonjour@ ${s && s.ok === false ? '<span style="color:#F5B800">en panne</span>' : 'relié'}<br>Réseaux sociaux : à relier<br>TikTok : messages privés fermés en Europe, réponse auto dans l'app TikTok.`;
+  return items;
+}
+function mobNav(items){ return `<div class="mobnav mob">${items.map(([k,l])=>`<button data-page="${k}" ${S.page===k?'aria-current="page"':''}>${l}</button>`).join('')}</div>`; }
+function aller(p){ S.page = p; if (p==='accords' && !S.validations) appel('validations').then(r=>{S.validations=r.validations||[]; rendre();}).catch(e=>toast(e.message)); rendre(); }
+
+function rendre(){
+  const items = rendreMenu();
+  const m = $('#main');
+  if (S.page === 'reglages') { m.innerHTML = mobNav(items) + pageReglages(); lierReglages(); return; }
+  if (S.page === 'accords') { m.innerHTML = mobNav(items) + pageAccords(); lierAccords(); return; }
+  if (S.page === 'reponses') { m.innerHTML = mobNav(items) + pageReponses(); return; }
+  const sync = S.etat?.synchro;
+  m.innerHTML = `
+  <div class="mob" style="align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="#111" stroke-width="3"/></svg>Bee Social</span><span class="one" style="font-size:12px;color:#6B6B6B">${esc(S.etat?.nom||'')}</span></div>
+  ${mobNav(items)}
+  <header class="top ${S.mob==='conv'?'m-hide':''}" id="tete"></header>
+  ${sync && sync.ok === false ? `<div class="alerte"><b>La relève de bonjour@ est en panne.</b> ${esc(sync.erreur||'')} Les nouveaux e-mails n'arrivent plus : mettez à jour le mot de passe de bonjour@ dans Supabase (secret BONJOUR_MAIL_PASSWORD).</div>` : ''}
+  <div class="row">
+    <section class="carte col liste ${S.mob==='conv'?'m-hide':''}" aria-label="Conversations">
+      <div class="tabs" role="tablist" aria-label="Statut" id="tabs"></div>
+      <div class="recherche"><label class="sr" for="q">Rechercher</label><input id="q" type="search" placeholder="Nom, e-mail, sujet ou #1054" value="${esc(S.q)}"></div>
+      <div class="items" id="items"></div>
+    </section>
+    <section class="carte col conv ${S.mob==='list'?'m-hide':''}" aria-label="Conversation" id="conv"></section>
+    <aside class="${S.mob==='list'?'m-hide':''}" aria-label="Client" id="client"></aside>
+  </div>`;
+  const q = $('#q'); q.onkeydown = (e) => { if (e.key === 'Enter') { S.q = q.value.trim(); charger(); } };
+  rendreTete(); rendreListe(); rendreConv(); rendreClient();
+}
+function rendreTete(){
+  const t = $('#tete'); if (!t) return;
+  const r = S.reglages;
+  const rythme = r ? `Gemini ${r.actif ? 'répond' : 'prépare les réponses'} <b>de ${r.debut} h à ${r.fin} h</b>, en <b>${r.delai_min} min à ${Math.round(r.delai_max/6)/10} h</b> · <button id="modrythme">Modifier</button>` : 'Gemini prépare chaque réponse';
+  t.innerHTML = `<div><h1>Messages</h1><p class="sous">E-mails, réseaux sociaux et WhatsApp au même endroit. Gemini prépare chaque réponse.</p></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px"><span class="pill">${rythme}</span>
+  <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4A4A4A">Canal <select id="net">${[['all','Tous les canaux'],...Object.entries(NETS).map(([k,v])=>[k,v.label])].map(([k,l])=>`<option value="${k}" ${S.net===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`;
+  const b = $('#modrythme'); if (b) b.onclick = () => aller('reglages');
+  $('#net').onchange = (e) => { S.net = e.target.value; rendreListe(); };
+}
+function tagDe(m){
+  const p = S.props[m.id];
+  if (S.vue !== 'ouverts') return '';
+  if (p && p.statut === 'proposee') {
+    if (p.sensible) return '<span class="tag n">Urgent</span>';
+    if (p.auto) return `<span class="tag g">${p.prevu_le ? 'Prévue ' + new Date(p.prevu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : 'Gemini'}</span>`;
+    return '<span class="tag j">À relire</span>';
+  }
+  if (m.categorie === 'revendeur') return '<span class="tag n">Pro</span>';
+  if (m.categorie === 'probleme') return '<span class="tag n">Urgent</span>';
+  return '';
+}
+function rendreListe(){
+  const tabs = $('#tabs'), it = $('#items'); if (!tabs) return;
+  const c = S.compteurs || {};
+  tabs.innerHTML = [['ouverts','À traiter',compteOuverts()],['repondu','Faits',c.repondu],['archive','Archivés',c.archive]].map(([k,l,n]) => `<button role="tab" aria-selected="${S.vue===k}" data-vue="${k}" class="one">${l}${n?' '+n:''}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b => b.onclick = () => { S.vue = b.dataset.vue; S.mob='list'; charger(); });
+  if (S.mails === null) { it.innerHTML = '<p class="vide">Chargement…</p>'; return; }
+  const liste = S.net === 'all' || S.net === 'mail' ? S.mails : [];
+  if (!liste.length) { it.innerHTML = `<p class="vide">${S.net !== 'all' && S.net !== 'mail' ? NETS[S.net].label + ' n\'est pas encore relié à Bee Social.' : (S.vue==='ouverts' ? 'Boîte à jour : rien à traiter.' : 'Aucun message ici.')}</p>`; return; }
+  it.innerHTML = liste.map(m => { const n = NETS.mail, nom = m.de_nom || m.de_email || '?';
+    return `<button class="item" data-id="${m.id}" aria-current="${m.id===S.sel}"><span class="av" aria-hidden="true">${esc(nom.slice(0,1).toUpperCase())}<i style="background:${n.color}">${n.abbr}</i></span><span class="it-txt"><span class="it-l1"><span class="one it-nom">${esc(nom)}</span><span class="it-h">${quand(m.recu_le)}</span></span><span class="one it-ap">${esc(m.sujet || m.extrait || '')}</span></span>${tagDe(m)}</button>`; }).join('');
+  it.querySelectorAll('.item').forEach(b => b.onclick = () => ouvrir(Number(b.dataset.id)));
+}
+function rendreConv(){
+  const el = $('#conv'); if (!el) return;
+  if (!S.sel) { el.innerHTML = '<p class="vide">Choisissez un message.</p>'; return; }
+  if (!S.data) { el.innerHTML = '<p class="vide">Chargement…</p>'; return; }
+  const m = S.data.mail, fil = S.data.fil || [m], vis = S.toutVoir ? fil : fil.slice(-4);
+  el.innerHTML = `<div class="c-tete">
+    <button class="rond mob" id="retour" aria-label="Retour aux messages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div style="flex:1 1 auto;min-width:0"><div class="one" style="font-weight:700;font-size:16px">${esc(m.de_nom || m.de_email)}</div><div class="one" style="font-size:12px;color:#6B6B6B">E-mail · ${esc(m.sujet||'Sans objet')}</div></div>
+    <button class="btn2" id="fini">${S.vue==='archive' ? 'Remettre à traiter' : 'Terminé'}</button></div>
+  <div class="fil" id="fil">${fil.length > vis.length ? `<button class="voirtout" id="toutvoir">Voir les ${fil.length - vis.length} messages précédents</button>` : ''}${vis.map(x => `<div class="bul ${x.sens==='sortant'?'o':'c'}"><div class="t">${esc((x.texte||'').trim())}</div><div class="m">${x.sens==='sortant' ? esc(x.traite_par||'Équipe Bee') + ' · ' : ''}${heure(x.recu_le)}</div></div>`).join('')}</div>
+  <div class="repondre" id="rep"></div>`;
+  $('#retour').onclick = () => { S.mob='list'; rendre(); };
+  $('#fini').onclick = terminer;
+  const tv = $('#toutvoir'); if (tv) tv.onclick = () => { S.toutVoir = true; rendreConv(); };
+  const f = $('#fil'); f.scrollTop = f.scrollHeight;
+  rendreReponse();
+}
+function rendreReponse(){
+  const el = $('#rep'); if (!el || !S.data) return;
+  const id = S.sel, m = S.data.mail, p = S.prop;
+  if (S.vue !== 'ouverts') { el.innerHTML = `<span style="font-size:14px;color:#4A4A4A">${S.vue==='repondu' ? 'Déjà traité' + (m.traite_par ? ' par ' + esc(m.traite_par) : '') + '.' : 'Classé sans réponse.'}</span>`; return; }
+  const draft = S.drafts[id] ?? '';
+  const deGemini = p && p.texte && draft === p.texte;
+  const sig = S.etat?.signature;
+  el.innerHTML = `
+  ${p && p.sensible && p.statut==='proposee' ? `<div class="note" role="note"><b>À vous de répondre.</b>&nbsp;${esc(p.raison || 'Gemini ne répond pas seul à ce message.')}</div>` : ''}
+  ${p && p.auto && !p.sensible ? `<div class="note"><span style="flex:1 1 auto"><b>Gemini répond seul à ce client.</b> ${p.prevu_le ? 'Réponse prévue à ' + new Date(p.prevu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + '.' : ''}</span></div>` : ''}
+  <div class="lab"><label for="draft" class="one">${deGemini ? 'Proposé par Gemini, à relire' : 'Votre réponse'}</label>${p && p.texte && !deGemini ? '<button class="lien" id="reprendre">Reprendre la proposition de Gemini</button>' : ''}</div>
+  <textarea id="draft" rows="4" placeholder="Écrivez votre réponse ou choisissez une réponse enregistrée.">${esc(draft)}</textarea>
+  <div class="chips" role="group" aria-label="Réponses enregistrées">${S.saved.length ? S.saved.map((q,i)=>`<button data-q="${i}" title="${esc(q.corps)}">${esc(q.titre)}</button>`).join('') : '<span style="font-size:12px;color:#6B6B6B;line-height:36px">Les réponses enregistrées apparaissent ici une fois validées (menu Réponses enregistrées).</span>'}</div>
+  <div class="sig"><div class="lab"><span class="one" style="font-size:14px"><b>Signature Bee Wholesale</b> ajoutée à l'envoi</span><button class="lien" id="sigbtn">${S.sigOpen?'Masquer':'Voir'}</button></div>${S.sigOpen ? `<pre>${esc(sig || "L'équipe Bee Wholesale")}</pre>` : ''}</div>
+  <div class="bas"><button class="switch" role="switch" aria-checked="${!!(p&&p.auto)}" id="auto"><span aria-hidden="true"></span>Laisser Gemini répondre seul</button>
+  <button class="btn1" id="envoyer" ${S.envoi || draft.trim().length < 5 || !S.etat?.motDePasse ? 'disabled' : ''}>${S.envoi ? 'Envoi…' : 'Envoyer'}</button></div>`;
+  const ta = $('#draft');
+  ta.oninput = () => { S.drafts[id] = ta.value; $('#envoyer').disabled = S.envoi || ta.value.trim().length < 5 || !S.etat?.motDePasse; };
+  const rp = $('#reprendre'); if (rp) rp.onclick = () => { S.drafts[id] = p.texte; rendreReponse(); };
+  el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = S.saved[b.dataset.q]; let t = String(q.corps||'').split('{prenom}').join(prenom(m)).split('{commande}').join(m.commande||'').replace(/ +!/g,' !').replace(/  +/g,' '); const cur = S.drafts[id]||''; S.drafts[id] = cur ? cur.replace(/\s*$/,'') + '\n\n' + t : t; rendreReponse(); });
+  $('#sigbtn').onclick = () => { S.sigOpen = !S.sigOpen; rendreReponse(); };
+  $('#auto').onclick = basculerAuto;
+  $('#envoyer').onclick = envoyer;
+}
+function rendreClient(){
+  const el = $('#client'); if (!el) return;
+  if (!S.data) { el.innerHTML = ''; return; }
+  const m = S.data.mail, c = S.client;
+  const L = (a,b) => `<span>${a}</span><span class="one">${esc(b || '—')}</span>`;
+  let corps = '';
+  if (c === undefined) corps = '<span style="font-size:14px;color:#6B6B6B">Recherche dans Shopify…</span>';
+  else if (!c || c.erreur) corps = `<span class="badge no">${c && c.erreur ? 'Fiche Shopify illisible pour l\'instant' : 'Pas encore client Shopify'}</span><p style="margin:0;font-size:12px;line-height:18px;color:#4A4A4A">Aucune commande à l'adresse ${esc(m.de_email)}.</p>`;
+  else {
+    const nb = Number(c.numberOfOrders)||0, tot = Number(c.amountSpent?.amount)||0, o = c.orders?.nodes?.[0];
+    const statut = o ? ({FULFILLED:'Expédiée',UNFULFILLED:'À préparer',PARTIALLY_FULFILLED:'Partiellement expédiée',IN_PROGRESS:'En préparation',ON_HOLD:'En attente'}[o.displayFulfillmentStatus] || o.displayFulfillmentStatus) : '';
+    const suivi = o?.fulfillments?.[0]?.trackingInfo?.[0];
+    const ville = c.defaultAddress ? [c.defaultAddress.city, c.defaultAddress.zip ? '('+String(c.defaultAddress.zip).slice(0,2)+')' : ''].filter(Boolean).join(' ') : '';
+    corps = `<span class="badge ok">Relié à Shopify</span>
+    <h3>Identité</h3><div class="grille">${L('Ville',ville)}${L('E-mail',m.de_email)}${L('Téléphone',c.defaultPhoneNumber?.phoneNumber)}${L('Client depuis',c.createdAt ? new Date(c.createdAt).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}) : '')}${c.tags?.length ? L('Étiquettes',c.tags.join(', ')) : ''}</div>
+    <h3>Achats</h3><div class="grille"><span>Commandes</span><span class="one" style="font-weight:700">${nb} commande${nb>1?'s':''}</span>${L('Total',eur(tot))}${L('Panier moyen',nb?eur(tot/nb):'')}${o ? L('Dernière', o.name + ' · ' + new Date(o.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})) + L('Statut',statut) : ''}</div>
+    ${suivi?.url ? `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px"><a href="${esc(suivi.url)}" target="_blank" rel="noopener">Suivre le colis</a><button class="lien" id="inssuivi" style="padding:0">Insérer le lien</button></div>` : ''}
+    <a href="shopify://admin/customers/${esc(String(c.id).split('/').pop())}" target="_top" style="font-size:14px;font-weight:600">Voir la fiche dans Shopify</a>`;
+  }
+  el.innerHTML = `<div class="carte bloc"><h2 class="eyebrow">Client</h2><div class="one" style="font-size:16px;font-weight:700">${esc(c && !c.erreur ? c.displayName : (m.de_nom || m.de_email))}</div><div class="one" style="font-size:14px;color:#4A4A4A">${esc(m.de_email)} · E-mail</div>${corps}</div>
+  <div class="carte bloc"><h2 class="eyebrow">Notes</h2>${S.notes === null ? '<span style="font-size:12px;color:#6B6B6B">Chargement…</span>' : S.notes.length ? S.notes.map(n=>`<div class="nt"><span>${esc(n.texte)}</span><span>${esc(n.auteur || n.source || '')}, ${heure(n.cree_le)}</span></div>`).join('') : '<p style="margin:0;font-size:12px;color:#6B6B6B">Aucune note pour l\'instant.</p>'}
+  <label for="note" class="sr">Ajouter une note</label><div class="ajout"><input id="note" placeholder="Ce que le client nous a dit…" value="${esc(S.noteDraft)}"><button class="btn2" id="addnote">Ajouter</button></div></div>`;
+  const n = $('#note'); n.oninput = () => S.noteDraft = n.value; n.onkeydown = (e) => { if (e.key==='Enter') ajouterNote(); };
+  $('#addnote').onclick = ajouterNote;
+  const is = $('#inssuivi'); if (is) is.onclick = () => { const u = c.orders.nodes[0].fulfillments[0].trackingInfo[0].url; S.drafts[S.sel] = ((S.drafts[S.sel]||'').replace(/\s*$/,'') + '\n\n' + u).trim(); rendreReponse(); };
+}
+
+/* ---------- Pages secondaires ---------- */
+function pageReglages(){
+  const r = S.reglages || {debut:7,fin:20,delai_min:10,delai_max:180,actif:false};
+  const j = S.estJules;
+  return `<div class="page"><div><h1>Réglages</h1><p class="sous">Quand et comment Gemini répond aux clients.</p></div>
+  <div class="carte bloc">
+    <div class="ligne"><div><b>Gemini répond seul</b><div style="font-size:14px;color:#4A4A4A">Désactivé : Gemini prépare chaque réponse, l'équipe relit et envoie.</div></div><button class="switch" role="switch" aria-checked="${!!r.actif}" id="r-actif" ${j?'':'disabled'}><span aria-hidden="true"></span>${r.actif?'Activé':'Désactivé'}</button></div>
+    <div class="ligne"><div><b>Heures de réponse</b><div style="font-size:14px;color:#4A4A4A">Comme une personne : jamais la nuit.</div></div><div class="champ"><label for="r-debut">De</label><input id="r-debut" type="number" min="0" max="23" value="${r.debut}" ${j?'':'disabled'}> h <label for="r-fin">à</label><input id="r-fin" type="number" min="1" max="24" value="${r.fin}" ${j?'':'disabled'}> h</div></div>
+    <div class="ligne"><div><b>Délai avant réponse</b><div style="font-size:14px;color:#4A4A4A">Un délai tiré au hasard dans cet intervalle, pour chaque message.</div></div><div class="champ"><input id="r-min" type="number" min="1" max="600" value="${r.delai_min}" ${j?'':'disabled'}> à <input id="r-max" type="number" min="1" max="1440" value="${r.delai_max}" ${j?'':'disabled'}> min</div></div>
+    ${j ? '<div><button class="btn1" id="r-save">Enregistrer</button></div>' : '<span style="font-size:14px;color:#6B6B6B">Seul Jules change ces réglages.</span>'}
+  </div>
+  <div class="carte bloc"><h2 class="eyebrow">Canaux</h2>
+    <div class="ligne"><span><b>E-mail</b> · bonjour@bee-wholesale.com</span><span class="badge ${S.etat?.synchro?.ok===false?'no':'ok'}">${S.etat?.synchro?.ok===false?'Relève en panne':'Relié'}</span></div>
+    <div class="ligne"><span><b>Instagram et Facebook</b> · via Zernio (gratuit)</span><span class="badge no">À relier</span></div>
+    <div class="ligne"><span><b>TikTok</b> · messages privés fermés aux outils en Europe</span><span class="badge no">Réponse auto dans TikTok</span></div>
+    <div class="ligne"><span><b>WhatsApp, X, Threads, Pinterest</b></span><span class="badge no">À relier</span></div>
+  </div></div>`;
+}
+function lierReglages(){
+  const a = $('#r-actif'); if (!a || !S.estJules) return;
+  a.onclick = () => { a.setAttribute('aria-checked', a.getAttribute('aria-checked') !== 'true'); a.lastChild.textContent = a.getAttribute('aria-checked')==='true' ? 'Activé' : 'Désactivé'; };
+  $('#r-save').onclick = async () => { try { const r = await appelIa('regler',{actif:a.getAttribute('aria-checked')==='true', debut:$('#r-debut').value, fin:$('#r-fin').value, delai_min:$('#r-min').value, delai_max:$('#r-max').value}); S.reglages = r.reglages; toast('Réglages enregistrés'); rendre(); } catch(e){ toast(e.message); } };
+}
+function pageAccords(){
+  const v = S.validations;
+  const att = (v||[]).filter(x => x.statut === 'en_attente');
+  return `<div class="page"><div><h1>Accords</h1><p class="sous">Ce que Claude attend de vous pour avancer.</p></div>
+  <div class="carte bloc">${v === null ? '<p class="vide">Chargement…</p>' : !att.length ? '<p class="vide">Aucun accord en attente.</p>' : att.map(x => `<div class="ligne"><div style="flex:1 1 320px;min-width:0"><b>${esc(x.titre)}</b><div style="font-size:14px;color:#4A4A4A;line-height:1.45">${esc(x.description || x.detail || '')}</div></div><div style="display:flex;gap:8px">${S.estJules ? `<button class="btn-n" data-d="oui" data-id="${x.id}">Oui</button><button class="btn2" data-d="non" data-id="${x.id}">Non</button><button class="btn2" data-d="plus_tard" data-id="${x.id}">Plus tard</button>` : '<span style="font-size:12px;color:#6B6B6B">Réponse de Jules</span>'}</div></div>`).join('')}</div></div>`;
+}
+function lierAccords(){
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { try { await appel('decider',{id:Number(b.dataset.id), statut:b.dataset.d}); S.validations = S.validations.map(x => x.id == b.dataset.id ? {...x, statut:b.dataset.d} : x); rendre(); } catch(e){ toast(e.message); } });
+}
+function pageReponses(){
+  const t = S.toutesReponses || [];
+  return `<div class="page"><div><h1>Réponses enregistrées</h1><p class="sous">Proposées sous chaque message, une fois validées par Jules.</p></div>
+  <div class="carte bloc">${!t.length ? '<p class="vide">Aucune réponse enregistrée.</p>' : t.map(x => `<div class="ligne"><div style="flex:1 1 320px;min-width:0"><b>${esc(x.titre)}</b><div style="font-size:14px;color:#4A4A4A;line-height:1.45;white-space:pre-wrap">${esc(x.corps)}</div></div><span class="badge ${x.statut==='validee'?'ok':'no'}">${x.statut==='validee'?'Validée':'À valider'}</span>${S.estJules && x.statut!=='validee' ? `<button class="btn-n" data-val="${x.id}">Valider</button>` : ''}</div>`).join('')}</div></div>`;
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-val]'); if (!b) return;
+  try { await appel('decider_reponse_type',{id:Number(b.dataset.val), statut:'validee'}); const r = await appel('reponses_types'); S.toutesReponses = r.reponses||[]; S.saved = S.toutesReponses.filter(x=>x.statut==='validee'); toast('Réponse validée'); rendre(); } catch(err){ toast(err.message); }
+});
+document.addEventListener('click', (e) => { const b = e.target.closest('.mobnav [data-page]'); if (b) aller(b.dataset.page); });
+
+demarrer();
+</script>
+</body>
+</html>
