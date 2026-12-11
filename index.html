@@ -203,10 +203,11 @@ async function chargerClient(m){
   const email = String(m.de_email||'').toLowerCase();
   try {
     const r = await fetch('shopify:admin/api/graphql.json', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({query:`query($q:String!){customers(first:1,query:$q){nodes{id displayName numberOfOrders createdAt tags amountSpent{amount} defaultPhoneNumber{phoneNumber} defaultAddress{city zip} orders(first:5,sortKey:CREATED_AT,reverse:true){nodes{id name createdAt displayFulfillmentStatus displayFinancialStatus totalPriceSet{shopMoney{amount}} lineItems(first:3){nodes{title quantity}} fulfillments(first:2){trackingInfo{number url company}}}}}}}`, variables:{q:`email:${email}`}})});
-    const j = await r.json();
+    const j = await r.json().catch(()=>({errors:[{message:'HTTP '+r.status}]}));
     if (S.data?.mail?.id !== m.id) return;
-    S.client = j?.data?.customers?.nodes?.[0] || null;
-  } catch(e){ S.client = {erreur:true}; }
+    if (j.errors) { console.error('[BeeSocial] graphql', r.status, JSON.stringify(j.errors).slice(0,300)); S.client = {erreur:true, msg: (j.errors[0]?.message||'') }; }
+    else S.client = j?.data?.customers?.nodes?.[0] || null;
+  } catch(e){ console.error('[BeeSocial] graphql', e); S.client = {erreur:true, msg:String(e.message||e)}; }
   rendreClient();
 }
 async function chargerNotes(m){
@@ -362,7 +363,7 @@ function rendreClient(){
   const L = (a,b) => `<span>${a}</span><span class="one">${esc(b || '—')}</span>`;
   let corps = '';
   if (c === undefined) corps = '<span style="font-size:14px;color:#6B6B6B">Recherche dans Shopify…</span>';
-  else if (!c || c.erreur) corps = `<span class="badge no">${c && c.erreur ? 'Fiche Shopify illisible pour l\'instant' : 'Pas encore client Shopify'}</span><p style="margin:0;font-size:12px;line-height:18px;color:#4A4A4A">Aucune commande à l'adresse ${esc(m.de_email)}.</p>`;
+  else if (!c || c.erreur) corps = `<span class="badge no">${c && c.erreur ? 'Fiche Shopify illisible : ' + esc(c.msg||'') : 'Pas encore client Shopify'}</span><p style="margin:0;font-size:12px;line-height:18px;color:#4A4A4A">Aucune commande à l'adresse ${esc(m.de_email)}.</p>`;
   else {
     const nb = Number(c.numberOfOrders)||0, tot = Number(c.amountSpent?.amount)||0, o = c.orders?.nodes?.[0];
     const statut = o ? ({FULFILLED:'Expédiée',UNFULFILLED:'À préparer',PARTIALLY_FULFILLED:'Partiellement expédiée',IN_PROGRESS:'En préparation',ON_HOLD:'En attente'}[o.displayFulfillmentStatus] || o.displayFulfillmentStatus) : '';
