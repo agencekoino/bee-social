@@ -108,6 +108,25 @@ h3{margin:6px 0 0;font-size:14px;font-weight:700}
 .champ input{width:72px;height:40px;border:1px solid #E5E5E5;border-radius:12px;padding:0 10px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;z-index:9}
 .mob{display:none}
+.age{flex:0 0 auto;font-size:12px;color:#6B6B6B}.age.a1{color:#8A6700;font-weight:700}.age.a2{color:#B42318;font-weight:700}
+.compteur{font-size:13px;color:#4A4A4A}.compteur b{color:#111}
+.dots{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#BDBDBD}
+.dots span{display:flex;align-items:center;gap:8px}.dots i{width:8px;height:8px;border-radius:999px;background:#5B5B5B;display:inline-block}.dots i.ok{background:#3BB26B}.dots i.ko{background:#E5484D}
+.actions3{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cherche-rep{height:36px;border:1px solid #E5E5E5;border-radius:999px;padding:0 12px;font-size:13px;width:160px;flex:0 0 auto}
+.lien-cmd{display:flex;gap:8px;flex-wrap:wrap}.lien-cmd input{height:40px;border:1px solid #E5E5E5;border-radius:12px;padding:0 12px;font-size:14px;min-width:0}
+.cmdcarte{border:1px solid #E5E5E5;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.kbd{font-size:11px;color:#9A9A9A}
+.sujet{border:1px solid #E5E5E5;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.barre{height:8px;border-radius:999px;background:#F5F5F7;overflow:hidden}.barre i{display:block;height:100%;background:#F5B800}
+.fermer-client{display:none}
+@media (max-width:1180px){
+aside{position:fixed;right:12px;top:12px;bottom:12px;width:340px;z-index:5;display:none;height:auto;background:#F4F1EA;border-radius:24px;padding:8px;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+aside.ouvert{display:flex}
+.fermer-client{display:flex}
+.btn-client{display:flex !important}
+}
+.btn-client{display:none}
 @media (max-width:760px){
 nav.side{display:none}
 .mob{display:flex}
@@ -121,6 +140,8 @@ h1{font-size:26px}
 .mobnav button{flex:0 0 auto;border:1px solid #E5E5E5;background:#fff;border-radius:999px;height:36px;padding:0 14px;font-size:13px;font-weight:600}
 .mobnav button[aria-current=page]{background:#111;color:#fff;border-color:#111}
 .conv .fil{max-height:none}
+aside{position:static;width:auto;box-shadow:none;padding:0;display:flex}
+.btn-client,.fermer-client{display:none !important}
 }
 </style>
 </head>
@@ -138,13 +159,27 @@ h1{font-size:26px}
 const API = 'https://eckiwsdwbueqrlsymjqh.supabase.co/functions/v1/social-api';
 const NETS = {mail:{label:'E-mail',abbr:'@',color:'#8A6700'},ig:{label:'Instagram',abbr:'IG',color:'#C13584'},fb:{label:'Facebook',abbr:'FB',color:'#1877F2'},tt:{label:'TikTok',abbr:'TT',color:'#111'},pi:{label:'Pinterest',abbr:'P',color:'#C8102E'},x:{label:'X',abbr:'X',color:'#4A4A4A'},th:{label:'Threads',abbr:'TH',color:'#4A4A4A'},wa:{label:'WhatsApp',abbr:'WA',color:'#1E7F45'}};
 const CAT = {probleme:'Litige',suivi:'Suivi colis',avant_achat:'Avant achat',revendeur:'Pro',facture:'Facture',autre:'',reponse:''};
-const S = {page:'messages', vue:'ouverts', net:'all', q:'', mails:null, sel:null, data:null, prop:null, props:{}, drafts:{}, notes:null, noteDraft:'', client:undefined, etat:null, reglages:null, saved:[], sigOpen:false, toutVoir:false, mob:'list', envoi:false, validations:null};
+const S = {page:'messages', vue:'ouverts', net:'all', q:'', mails:null, sel:null, data:null, prop:null, props:{}, drafts:{}, notes:null, noteDraft:'', client:undefined, etat:null, reglages:null, saved:[], sigOpen:false, toutVoir:false, mob:'list', envoi:false, analyse:null, liens:[], filtreRep:'', clientOuvert:false};
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const eur = (n) => (Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' €';
 const prenom = (m) => { const n = (m?.de_nom||'').trim().split(/\s+/)[0]; return n && !/@/.test(n) ? n.charAt(0).toUpperCase()+n.slice(1).toLowerCase() : ''; };
 function quand(d){ if(!d) return ''; const t=new Date(d), s=(Date.now()-t)/1000; if(s<3600) return Math.max(1,Math.round(s/60))+' min'; if(s<86400) return Math.round(s/3600)+' h'; if(s<86400*7) return Math.round(s/86400)+' j'; return t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); }
+function nettoyer(t){
+  let x = String(t||'').replace(/\r/g,'');
+  x = x.split(/\n-- ?\n|\n\[Bee Wholesale\]|\nL'équipe Bee Wholesale\n|\n_{3,}|\nEnvoyé de mon /)[0];
+  x = x.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'$1').replace(/<https?:[^>]+>/g,'').replace(/\n{3,}/g,'\n\n');
+  return x.trim();
+}
+function attente(d){ const h=(Date.now()-new Date(d))/3600e3; return h>48?'a2':h>24?'a1':''; }
+const PRIO = {probleme:0, revendeur:1, suivi:2, facture:3, avant_achat:4, autre:5};
+function trier(l){
+  if (S.vue!=='ouverts') return l;
+  return [...l].sort((a,b)=>{ const pa=S.props[a.id], pb=S.props[b.id];
+    const ka=(pa?.sensible?-1:0)+(PRIO[a.categorie]??5), kb=(pb?.sensible?-1:0)+(PRIO[b.categorie]??5);
+    return ka-kb || new Date(a.recu_le)-new Date(b.recu_le); });
+}
 const heure = (d) => d ? new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
 function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
 
@@ -187,7 +222,7 @@ async function charger(garder){
   if (S.sel) ouvrir(S.sel, true);
 }
 async function ouvrir(id, sansVue){
-  S.sel = id; S.data = null; S.prop = null; S.client = undefined; S.notes = null; S.toutVoir = false;
+  S.sel = id; S.data = null; S.prop = null; S.client = undefined; S.notes = null; S.toutVoir = false; S.liens = []; S.clientOuvert = false;
   if (!sansVue) S.mob = 'conv';
   rendre();
   try {
@@ -196,7 +231,7 @@ async function ouvrir(id, sansVue){
     S.data = d; S.prop = p.proposition || null;
     if (S.drafts[id] === undefined && S.prop && S.prop.statut === 'proposee' && S.prop.texte) S.drafts[id] = S.prop.texte;
     rendreConv(); rendreClient();
-    chargerClient(d.mail); chargerNotes(d.mail);
+    chargerClient(d.mail); chargerNotes(d.mail); chargerLiens(d.mail);
   } catch(e){ toast(e.message); }
 }
 async function chargerClient(m){
@@ -209,6 +244,31 @@ async function chargerClient(m){
     else S.client = j?.data?.customers?.nodes?.[0] || null;
   } catch(e){ console.error('[BeeSocial] graphql', e); S.client = {erreur:true, msg:String(e.message||e)}; }
   rendreClient();
+}
+async function gql(query, variables){
+  const r = await fetch('shopify:admin/api/graphql.json', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({query, variables})});
+  const j = await r.json().catch(()=>({errors:[{message:'HTTP '+r.status}]}));
+  if (j.errors) throw new Error(j.errors[0]?.message || 'Shopify');
+  return j.data;
+}
+async function chargerLiens(m){
+  S.liens = []; S.liensCmd = {};
+  try {
+    const r = await appel('liens',{contact:m.de_email}); if (S.data?.mail?.id !== m.id) return; S.liens = r.liens||[];
+    for (const l of S.liens) { try { const d = await gql(`query($q:String!){orders(first:1,query:$q){nodes{name createdAt displayFulfillmentStatus totalPriceSet{shopMoney{amount}} fulfillments(first:1){trackingInfo{url number}}}}}`,{q:`name:${l.commande}`}); S.liensCmd[l.commande] = d.orders.nodes[0] || null; } catch(e){ S.liensCmd[l.commande] = {erreur:e.message}; } }
+  } catch(e){}
+  rendreClient();
+}
+async function lierCommande(){
+  const m = S.data.mail, cmd = ($('#lc-num').value||'').trim().replace(/^#?/,'#'), em = ($('#lc-mail').value||'').trim().toLowerCase();
+  if (!/^#\d{3,7}$/.test(cmd)) return toast('Numéro de commande invalide (ex. #1052)');
+  let verifie = false, msg = '';
+  try { const d = await gql(`query($q:String!){orders(first:1,query:$q){nodes{name email customer{defaultEmailAddress{emailAddress}}}}}`,{q:`name:${cmd}`});
+    const o = d.orders.nodes[0]; if (!o) return toast(`Commande ${cmd} introuvable dans Shopify`);
+    const e1 = (o.email || o.customer?.defaultEmailAddress?.emailAddress || '').toLowerCase();
+    verifie = !!em && em === e1; if (em && !verifie) return toast("L'e-mail ne correspond pas à cette commande");
+  } catch(e){ msg = ' (vérification Shopify impossible pour l\'instant)'; }
+  try { await appel('lier_commande',{contact:m.de_email, commande:cmd, client_email:em||null, verifie}); toast('Commande reliée' + msg); chargerLiens(m); } catch(e){ toast(e.message); }
 }
 async function chargerNotes(m){
   try { const r = await appelIa('notes',{contact:m.de_email}); if (S.data?.mail?.id === m.id) S.notes = r.notes || []; } catch(e){ S.notes = []; }
@@ -224,14 +284,14 @@ async function envoyer(){
     await appel('repondre',{id, texte});
     appelIa('ecartee',{id}).catch(()=>{});
     delete S.drafts[id]; toast('Réponse envoyée depuis bonjour@');
-    S.mails = S.mails.filter(m => m.id !== id); S.sel = S.mails[0]?.id ?? null; S.envoi = false;
+    const i = (S.ordre||[]).indexOf(id); S.mails = S.mails.filter(m => m.id !== id); S.sel = (S.ordre||[]).filter(x=>x!==id)[Math.max(0,i)] ?? S.mails[0]?.id ?? null; S.envoi = false;
     rendre(); if (S.sel) ouvrir(S.sel, true);
   } catch(e){ S.envoi = false; rendreReponse(); toast(e.message); }
 }
 async function terminer(){
   const id = S.sel;
   try { await appel('maj_mail',{id, statut: S.vue === 'archive' ? 'a_traiter' : 'archive'}); toast(S.vue === 'archive' ? 'Remis à traiter' : 'Classé sans réponse');
-    S.mails = S.mails.filter(m => m.id !== id); S.sel = S.mails[0]?.id ?? null; rendre(); if (S.sel) ouvrir(S.sel, true);
+    const i = (S.ordre||[]).indexOf(id); S.mails = S.mails.filter(m => m.id !== id); S.sel = (S.ordre||[]).filter(x=>x!==id)[Math.max(0,i)] ?? S.mails[0]?.id ?? null; rendre(); if (S.sel) ouvrir(S.sel, true);
   } catch(e){ toast(e.message); }
 }
 async function basculerAuto(){
@@ -247,21 +307,23 @@ async function ajouterNote(){
 /* ---------- Rendu ---------- */
 function compteOuverts(){ return (S.compteurs?.a_traiter||0) + (S.compteurs?.en_cours||0); }
 function rendreMenu(){
-  const items = [['messages','Messages', S.etat ? (S.etat.compteurs?.aTraiter||0) : 0],['accords','Accords',S.etat?.compteurs?.validations||0],['reponses','Réponses enregistrées',0],['reglages','Réglages',0]];
+  const items = [['messages','Messages', S.etat ? (S.etat.compteurs?.aTraiter||0) : 0],['analyse','Analyse',0],['reponses','Réponses enregistrées',0],['reglages','Réglages',0]];
   $('#menu').innerHTML = items.map(([k,l,n]) => `<button data-page="${k}" ${S.page===k?'aria-current="page"':''}><span class="one">${l}</span>${n?`<span class="pastille">${n}</span>`:''}</button>`).join('');
   $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => aller(b.dataset.page));
   const s = S.etat?.synchro;
-  $('#sidefoot').innerHTML = `E-mail bonjour@ ${s && s.ok === false ? '<span style="color:#F5B800">en panne</span>' : 'relié'}<br>Réseaux sociaux : à relier<br>TikTok : messages privés fermés en Europe, réponse auto dans l'app TikTok.`;
+  const canaux = [['E-mail bonjour@', s && s.ok === false ? 'ko' : 'ok'],['Instagram',''],['Facebook',''],['WhatsApp',''],['Threads',''],['X',''],['TikTok','']];
+  $('#sidefoot').innerHTML = `<div class="dots" aria-label="État des canaux">${canaux.map(([n,e])=>`<span><i class="${e}" aria-hidden="true"></i>${n}${e==='ko'?' · en panne':e?'':' · à relier'}</span>`).join('')}</div>`;
   return items;
 }
 function mobNav(items){ return `<div class="mobnav mob">${items.map(([k,l])=>`<button data-page="${k}" ${S.page===k?'aria-current="page"':''}>${l}</button>`).join('')}</div>`; }
-function aller(p){ S.page = p; if (p==='accords' && !S.validations) appel('validations').then(r=>{S.validations=r.validations||[]; rendre();}).catch(e=>toast(e.message)); rendre(); }
+function aller(p){ S.page = p; if (p==='analyse' && !S.analyse) chargerAnalyse(false); rendre(); }
+async function chargerAnalyse(force){ S.analyseCharge = true; rendre(); try { const r = await appel('analyse',{force}); S.analyse = r.analyse; } catch(e){ toast(e.message); } S.analyseCharge = false; if (S.page==='analyse') rendre(); }
 
 function rendre(){
   const items = rendreMenu();
   const m = $('#main');
   if (S.page === 'reglages') { m.innerHTML = mobNav(items) + pageReglages(); lierReglages(); return; }
-  if (S.page === 'accords') { m.innerHTML = mobNav(items) + pageAccords(); lierAccords(); return; }
+  if (S.page === 'analyse') { m.innerHTML = mobNav(items) + pageAnalyse(); const b=$('#relancer'); if (b) b.onclick=()=>chargerAnalyse(true); return; }
   if (S.page === 'reponses') { m.innerHTML = mobNav(items) + pageReponses(); return; }
   const sync = S.etat?.synchro;
   m.innerHTML = `
@@ -285,7 +347,8 @@ function rendreTete(){
   const t = $('#tete'); if (!t) return;
   const r = S.reglages;
   const rythme = r ? `Gemini ${r.actif ? 'répond' : 'prépare les réponses'} <b>de ${r.debut} h à ${r.fin} h</b>, en <b>${r.delai_min} min à ${Math.round(r.delai_max/6)/10} h</b> · <button id="modrythme">Modifier</button>` : 'Gemini prépare chaque réponse';
-  t.innerHTML = `<div><h1>Messages</h1><p class="sous">E-mails, réseaux sociaux et WhatsApp au même endroit. Gemini prépare chaque réponse.</p></div>
+  const nbPretes = Object.values(S.props).filter(p => p.statut==='proposee' && !p.sensible).length;
+  t.innerHTML = `<div><h1>Messages</h1><p class="sous compteur"><b>${compteOuverts()}</b> à traiter · <b>${nbPretes}</b> réponse${nbPretes>1?'s':''} prête${nbPretes>1?'s':''} de Gemini <span class="kbd">· J / K pour naviguer, E pour classer, Ctrl + Entrée pour envoyer</span></p></div>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px"><span class="pill">${rythme}</span>
   <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#4A4A4A">Canal <select id="net">${[['all','Tous les canaux'],...Object.entries(NETS).map(([k,v])=>[k,v.label])].map(([k,l])=>`<option value="${k}" ${S.net===k?'selected':''}>${l}</option>`).join('')}</select></label></div>`;
   const b = $('#modrythme'); if (b) b.onclick = () => aller('reglages');
@@ -306,13 +369,17 @@ function tagDe(m){
 function rendreListe(){
   const tabs = $('#tabs'), it = $('#items'); if (!tabs) return;
   const c = S.compteurs || {};
-  tabs.innerHTML = [['ouverts','À traiter',compteOuverts()],['repondu','Faits',c.repondu],['archive','Archivés',c.archive]].map(([k,l,n]) => `<button role="tab" aria-selected="${S.vue===k}" data-vue="${k}" class="one">${l}${n?' '+n:''}</button>`).join('');
-  tabs.querySelectorAll('button').forEach(b => b.onclick = () => { S.vue = b.dataset.vue; S.mob='list'; charger(); });
+  const nbG = Object.values(S.props).filter(p => p.statut==='proposee' && !p.sensible).length;
+  tabs.innerHTML = [['ouverts','À traiter',compteOuverts(),false],['gemini','Prêtes',nbG,true],['repondu','Faits',c.repondu,false],['archive','Archivés',c.archive,false]].map(([k,l,n,g]) => `<button role="tab" aria-selected="${g ? (S.vue==='ouverts'&&!!S.fileGemini) : (S.vue===k&&!(k==='ouverts'&&S.fileGemini))}" data-vue="${k}" class="one" ${g?'title="Réponses de Gemini prêtes à valider"':''}>${l}${n?' '+n:''}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b => b.onclick = () => { const k=b.dataset.vue; S.mob='list'; if (k==='gemini'){ S.fileGemini=true; if (S.vue!=='ouverts'){S.vue='ouverts'; return charger();} rendreListe(); const f=S.ordre?.[0]; if(f) ouvrir(f,true); return; } S.fileGemini=false; S.vue = k; charger(); });
   if (S.mails === null) { it.innerHTML = '<p class="vide">Chargement…</p>'; return; }
-  const liste = S.net === 'all' || S.net === 'mail' ? S.mails : [];
+  let liste = S.net === 'all' || S.net === 'mail' ? S.mails : [];
+  if (S.vue === 'ouverts' && S.fileGemini) liste = liste.filter(m => S.props[m.id]?.statut === 'proposee' && !S.props[m.id]?.sensible);
+  liste = trier(liste);
+  S.ordre = liste.map(m => m.id);
   if (!liste.length) { it.innerHTML = `<p class="vide">${S.net !== 'all' && S.net !== 'mail' ? NETS[S.net].label + ' n\'est pas encore relié à Bee Social.' : (S.vue==='ouverts' ? 'Boîte à jour : rien à traiter.' : 'Aucun message ici.')}</p>`; return; }
   it.innerHTML = liste.map(m => { const n = NETS.mail, nom = m.de_nom || m.de_email || '?';
-    return `<button class="item" data-id="${m.id}" aria-current="${m.id===S.sel}"><span class="av" aria-hidden="true">${esc(nom.slice(0,1).toUpperCase())}<i style="background:${n.color}">${n.abbr}</i></span><span class="it-txt"><span class="it-l1"><span class="one it-nom">${esc(nom)}</span><span class="it-h">${quand(m.recu_le)}</span></span><span class="one it-ap">${esc(m.sujet || m.extrait || '')}</span></span>${tagDe(m)}</button>`; }).join('');
+    return `<button class="item" data-id="${m.id}" aria-current="${m.id===S.sel}"><span class="av" aria-hidden="true">${esc(nom.slice(0,1).toUpperCase())}<i style="background:${n.color}">${n.abbr}</i></span><span class="it-txt"><span class="it-l1"><span class="one it-nom">${esc(nom)}</span><span class="age ${S.vue==='ouverts'?attente(m.recu_le):''}">${quand(m.recu_le)}</span></span><span class="one it-ap">${esc(m.sujet || m.extrait || '')}</span></span>${tagDe(m)}</button>`; }).join('');
   it.querySelectorAll('.item').forEach(b => b.onclick = () => ouvrir(Number(b.dataset.id)));
 }
 function rendreConv(){
@@ -323,11 +390,15 @@ function rendreConv(){
   el.innerHTML = `<div class="c-tete">
     <button class="rond mob" id="retour" aria-label="Retour aux messages"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div style="flex:1 1 auto;min-width:0"><div class="one" style="font-weight:700;font-size:16px">${esc(m.de_nom || m.de_email)}</div><div class="one" style="font-size:12px;color:#6B6B6B">E-mail · ${esc(m.sujet||'Sans objet')}</div></div>
-    <button class="btn2" id="fini">${S.vue==='archive' ? 'Remettre à traiter' : 'Terminé'}</button></div>
-  <div class="fil" id="fil">${fil.length > vis.length ? `<button class="voirtout" id="toutvoir">Voir les ${fil.length - vis.length} messages précédents</button>` : ''}${vis.map(x => `<div class="bul ${x.sens==='sortant'?'o':'c'}"><div class="t">${esc((x.texte||'').trim())}</div><div class="m">${x.sens==='sortant' ? esc(x.traite_par||'Équipe Bee') + ' · ' : ''}${heure(x.recu_le)}</div></div>`).join('')}</div>
+    <button class="btn2 btn-client" id="voirclient">Fiche client</button>
+    ${S.vue==='ouverts' ? '<button class="btn2" id="moi" title="Le message reste à traiter, à votre nom">Je m\'en occupe</button>' : ''}
+    <button class="btn2" id="fini" title="Raccourci : E">${S.vue==='archive' ? 'Remettre à traiter' : S.vue==='repondu' ? 'Archiver' : 'Classer'}</button></div>
+  <div class="fil" id="fil">${fil.length > vis.length ? `<button class="voirtout" id="toutvoir">Voir les ${fil.length - vis.length} messages précédents</button>` : ''}${vis.map(x => `<div class="bul ${x.sens==='sortant'?'o':'c'}"><div class="t">${esc(nettoyer(x.texte))}</div><div class="m">${x.sens==='sortant' ? esc(x.traite_par||'Équipe Bee') + ' · ' : ''}${heure(x.recu_le)}</div></div>`).join('')}</div>
   <div class="repondre" id="rep"></div>`;
   $('#retour').onclick = () => { S.mob='list'; rendre(); };
   $('#fini').onclick = terminer;
+  $('#voirclient').onclick = () => { S.clientOuvert = true; const a=$('#client'); if (a) a.classList.add('ouvert'); };
+  const mo = $('#moi'); if (mo) mo.onclick = async () => { try { await appel('maj_mail',{id:S.sel, statut:'en_cours'}); toast('À votre nom'); } catch(e){ toast(e.message); } };
   const tv = $('#toutvoir'); if (tv) tv.onclick = () => { S.toutVoir = true; rendreConv(); };
   const f = $('#fil'); f.scrollTop = f.scrollHeight;
   rendreReponse();
@@ -344,12 +415,14 @@ function rendreReponse(){
   ${p && p.auto && !p.sensible ? `<div class="note"><span style="flex:1 1 auto"><b>Gemini répond seul à ce client.</b> ${p.prevu_le ? 'Réponse prévue à ' + new Date(p.prevu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) + '.' : ''}</span></div>` : ''}
   <div class="lab"><label for="draft" class="one">${deGemini ? 'Proposé par Gemini, à relire' : 'Votre réponse'}</label>${p && p.texte && !deGemini ? '<button class="lien" id="reprendre">Reprendre la proposition de Gemini</button>' : ''}</div>
   <textarea id="draft" rows="4" placeholder="Écrivez votre réponse ou choisissez une réponse enregistrée.">${esc(draft)}</textarea>
-  <div class="chips" role="group" aria-label="Réponses enregistrées">${S.saved.length ? S.saved.map((q,i)=>`<button data-q="${i}" title="${esc(q.corps)}">${esc(q.titre)}</button>`).join('') : '<span style="font-size:12px;color:#6B6B6B;line-height:36px">Les réponses enregistrées apparaissent ici une fois validées (menu Réponses enregistrées).</span>'}</div>
+  <div class="chips" role="group" aria-label="Réponses enregistrées">${S.saved.length ? `<input class="cherche-rep" id="filtrerep" placeholder="Chercher une réponse" value="${esc(S.filtreRep)}">` + S.saved.map((q,i)=>[q,i]).filter(([q])=>!S.filtreRep || (q.titre+' '+q.corps+' '+(q.categorie||'')).toLowerCase().includes(S.filtreRep.toLowerCase())).sort((a,b)=>String(a[0].categorie||'').localeCompare(String(b[0].categorie||''))).map(([q,i])=>`<button data-q="${i}" title="${esc(q.corps)}">${esc(q.titre)}</button>`).join('') : '<span style="font-size:12px;color:#6B6B6B;line-height:36px">Les réponses enregistrées apparaissent ici une fois validées (menu Réponses enregistrées).</span>'}</div>
   <div class="sig"><div class="lab"><span class="one" style="font-size:14px"><b>Signature Bee Wholesale</b> ajoutée à l'envoi</span><button class="lien" id="sigbtn">${S.sigOpen?'Masquer':'Voir'}</button></div>${S.sigOpen ? `<pre>${esc(sig || "L'équipe Bee Wholesale")}</pre>` : ''}</div>
   <div class="bas"><button class="switch" role="switch" aria-checked="${!!(p&&p.auto)}" id="auto"><span aria-hidden="true"></span>Laisser Gemini répondre seul</button>
-  <button class="btn1" id="envoyer" ${S.envoi || draft.trim().length < 5 || !S.etat?.motDePasse ? 'disabled' : ''}>${S.envoi ? 'Envoi…' : 'Envoyer'}</button></div>`;
+  <button class="btn1" id="envoyer" title="${S.etat?.motDePasse ? 'Ctrl + Entrée' : 'Mot de passe de bonjour@ manquant dans Supabase'}" ${S.envoi || draft.trim().length < 5 || !S.etat?.motDePasse ? 'disabled' : ''}>${S.envoi ? 'Envoi…' : 'Envoyer'}</button></div>`;
   const ta = $('#draft');
   ta.oninput = () => { S.drafts[id] = ta.value; $('#envoyer').disabled = S.envoi || ta.value.trim().length < 5 || !S.etat?.motDePasse; };
+  ta.onkeydown = (e) => { if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { e.preventDefault(); envoyer(); } };
+  const fr = $('#filtrerep'); if (fr) fr.oninput = () => { S.filtreRep = fr.value; const pos = fr.selectionStart; rendreReponse(); const n=$('#filtrerep'); n.focus(); n.setSelectionRange(pos,pos); };
   const rp = $('#reprendre'); if (rp) rp.onclick = () => { S.drafts[id] = p.texte; rendreReponse(); };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = S.saved[b.dataset.q]; let t = String(q.corps||'').split('{prenom}').join(prenom(m)).split('{commande}').join(m.commande||'').replace(/ +!/g,' !').replace(/  +/g,' '); const cur = S.drafts[id]||''; S.drafts[id] = cur ? cur.replace(/\s*$/,'') + '\n\n' + t : t; rendreReponse(); });
   $('#sigbtn').onclick = () => { S.sigOpen = !S.sigOpen; rendreReponse(); };
@@ -375,11 +448,17 @@ function rendreClient(){
     ${suivi?.url ? `<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px"><a href="${esc(suivi.url)}" target="_blank" rel="noopener">Suivre le colis</a><button class="lien" id="inssuivi" style="padding:0">Insérer le lien</button></div>` : ''}
     <a href="shopify://admin/customers/${esc(String(c.id).split('/').pop())}" target="_top" style="font-size:14px;font-weight:600">Voir la fiche dans Shopify</a>`;
   }
-  el.innerHTML = `<div class="carte bloc"><h2 class="eyebrow">Client</h2><div class="one" style="font-size:16px;font-weight:700">${esc(c && !c.erreur ? c.displayName : (m.de_nom || m.de_email))}</div><div class="one" style="font-size:14px;color:#4A4A4A">${esc(m.de_email)} · E-mail</div>${corps}</div>
+  const liens = (S.liens||[]).map(l => { const o = S.liensCmd?.[l.commande]; return `<div class="cmdcarte"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.commande)}</b><span class="badge ${l.verifie?'ok':'no'}" style="line-height:22px">${l.verifie?'Vérifiée':'Ajoutée à la main'}</span></div>${o && !o.erreur ? `<span style="color:#4A4A4A">${new Date(o.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} · ${eur(o.totalPriceSet?.shopMoney?.amount)} · ${o.displayFulfillmentStatus==='FULFILLED'?'Expédiée':'À préparer'}</span>${o.fulfillments?.[0]?.trackingInfo?.[0]?.url ? `<a href="${esc(o.fulfillments[0].trackingInfo[0].url)}" target="_blank" rel="noopener">Suivre le colis</a>`:''}` : `<span style="color:#6B6B6B;font-size:12px">${o?.erreur ? 'Détails Shopify indisponibles pour l\'instant' : 'Chargement…'}</span>`}<span style="font-size:12px;color:#6B6B6B">Par ${esc(l.ajoute_par||'')}</span></div>`; }).join('');
+  el.innerHTML = `<button class="btn2 fermer-client" id="fermerclient" style="align-self:flex-end">Fermer</button><div class="carte bloc"><h2 class="eyebrow">Client</h2><div class="one" style="font-size:16px;font-weight:700">${esc(c && !c.erreur ? c.displayName : (m.de_nom || m.de_email))}</div><div class="one" style="font-size:14px;color:#4A4A4A">${esc(m.de_email)} · E-mail</div>${corps}</div>
+  <div class="carte bloc"><h2 class="eyebrow">Commandes reliées</h2>${liens || '<p style="margin:0;font-size:12px;color:#6B6B6B">Gemini n\'a pas trouvé de commande dans ce message ? Ajoutez-la : elle s\'affiche ici et Gemini s\'en sert pour répondre.</p>'}
+  <div class="lien-cmd"><label class="sr" for="lc-num">Numéro de commande</label><input id="lc-num" placeholder="#1052" style="flex:0 0 90px"><label class="sr" for="lc-mail">E-mail de la commande</label><input id="lc-mail" placeholder="E-mail de la commande" value="${esc(m.de_email)}" style="flex:1 1 140px"><button class="btn2" id="lc-ok">Relier</button></div></div>
   <div class="carte bloc"><h2 class="eyebrow">Notes</h2>${S.notes === null ? '<span style="font-size:12px;color:#6B6B6B">Chargement…</span>' : S.notes.length ? S.notes.map(n=>`<div class="nt"><span>${esc(n.texte)}</span><span>${esc(n.auteur || n.source || '')}, ${heure(n.cree_le)}</span></div>`).join('') : '<p style="margin:0;font-size:12px;color:#6B6B6B">Aucune note pour l\'instant.</p>'}
   <label for="note" class="sr">Ajouter une note</label><div class="ajout"><input id="note" placeholder="Ce que le client nous a dit…" value="${esc(S.noteDraft)}"><button class="btn2" id="addnote">Ajouter</button></div></div>`;
   const n = $('#note'); n.oninput = () => S.noteDraft = n.value; n.onkeydown = (e) => { if (e.key==='Enter') ajouterNote(); };
   $('#addnote').onclick = ajouterNote;
+  $('#lc-ok').onclick = lierCommande;
+  if (S.clientOuvert) el.classList.add('ouvert');
+  $('#fermerclient').onclick = () => { S.clientOuvert = false; el.classList.remove('ouvert'); };
   const is = $('#inssuivi'); if (is) is.onclick = () => { const u = c.orders.nodes[0].fulfillments[0].trackingInfo[0].url; S.drafts[S.sel] = ((S.drafts[S.sel]||'').replace(/\s*$/,'') + '\n\n' + u).trim(); rendreReponse(); };
 }
 
@@ -406,14 +485,16 @@ function lierReglages(){
   a.onclick = () => { a.setAttribute('aria-checked', a.getAttribute('aria-checked') !== 'true'); a.lastChild.textContent = a.getAttribute('aria-checked')==='true' ? 'Activé' : 'Désactivé'; };
   $('#r-save').onclick = async () => { try { const r = await appelIa('regler',{actif:a.getAttribute('aria-checked')==='true', debut:$('#r-debut').value, fin:$('#r-fin').value, delai_min:$('#r-min').value, delai_max:$('#r-max').value}); S.reglages = r.reglages; toast('Réglages enregistrés'); rendre(); } catch(e){ toast(e.message); } };
 }
-function pageAccords(){
-  const v = S.validations;
-  const att = (v||[]).filter(x => x.statut === 'en_attente');
-  return `<div class="page"><div><h1>Accords</h1><p class="sous">Ce que Claude attend de vous pour avancer.</p></div>
-  <div class="carte bloc">${v === null ? '<p class="vide">Chargement…</p>' : !att.length ? '<p class="vide">Aucun accord en attente.</p>' : att.map(x => `<div class="ligne"><div style="flex:1 1 320px;min-width:0"><b>${esc(x.titre)}</b><div style="font-size:14px;color:#4A4A4A;line-height:1.45">${esc(x.description || x.detail || '')}</div></div><div style="display:flex;gap:8px">${S.estJules ? `<button class="btn-n" data-d="oui" data-id="${x.id}">Oui</button><button class="btn2" data-d="non" data-id="${x.id}">Non</button><button class="btn2" data-d="plus_tard" data-id="${x.id}">Plus tard</button>` : '<span style="font-size:12px;color:#6B6B6B">Réponse de Jules</span>'}</div></div>`).join('')}</div></div>`;
-}
-function lierAccords(){
-  document.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => { try { await appel('decider',{id:Number(b.dataset.id), statut:b.dataset.d}); S.validations = S.validations.map(x => x.id == b.dataset.id ? {...x, statut:b.dataset.d} : x); rendre(); } catch(e){ toast(e.message); } });
+function pageAnalyse(){
+  const A = S.analyse, CATL = {probleme:'Erreurs, retours, litiges',suivi:'Suivi de colis',avant_achat:'Questions avant achat',revendeur:'Revendeurs, pros',facture:'Factures, TVA',autre:'Autres'};
+  if (!A) return `<div class="page"><h1>Analyse</h1><p class="vide">${S.analyseCharge ? 'Gemini lit les messages des 60 derniers jours…' : 'Chargement…'}</p></div>`;
+  const cats = Object.entries(A.par_categorie||{}).filter(([k])=>CATL[k]).sort((a,b)=>b[1]-a[1]); const max = Math.max(1,...cats.map(c=>c[1]));
+  const forts = (A.sujets||[]).filter(x => Number(x.nombre) >= (A.seuil||10)), autres = (A.sujets||[]).filter(x => Number(x.nombre) < (A.seuil||10));
+  const carte = (x) => `<div class="sujet"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><b style="font-size:16px">${esc(x.sujet)}</b><span class="tag ${Number(x.nombre)>=(A.seuil||10)?'n':'g'}">${esc(x.nombre)} demandes</span></div>${x.exemple?`<span style="font-size:14px;color:#4A4A4A">« ${esc(x.exemple)} »</span>`:''}<div style="font-size:14px;line-height:1.45"><span class="eyebrow" style="font-size:11px">Recommandation${x.type?' · '+esc(x.type):''}</span><br>${esc(x.recommandation||'')}</div></div>`;
+  return `<div class="page" style="max-width:1100px"><div class="top"><div><h1>Analyse</h1><p class="sous">Les demandes qui reviennent, et ce qu'il faut changer pour ne plus les recevoir. ${A.total} messages sur ${A.periode_jours} jours, analysés le ${heure(A.calcule_le)}.</p></div><button class="btn2" id="relancer" ${S.analyseCharge?'disabled':''}>${S.analyseCharge?'Analyse…':'Relancer l\'analyse'}</button></div>
+  <div class="carte bloc"><h2 class="eyebrow">Demandes reçues plus de ${A.seuil||10} fois</h2>${forts.length ? forts.map(carte).join('') : '<p style="margin:0;font-size:14px;color:#6B6B6B">Aucune demande n\'a encore dépassé ce seuil.</p>'}</div>
+  ${autres.length ? `<div class="carte bloc"><h2 class="eyebrow">À surveiller</h2>${autres.map(carte).join('')}</div>` : ''}
+  <div class="carte bloc"><h2 class="eyebrow">Par type de demande</h2>${cats.map(([k,n])=>`<div style="display:grid;grid-template-columns:180px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:14px"><span class="one">${CATL[k]}</span><span class="barre"><i style="width:${Math.round(n/max*100)}%"></i></span><b style="text-align:right">${n}</b></div>`).join('')}</div></div>`;
 }
 function pageReponses(){
   const t = S.toutesReponses || [];
@@ -426,6 +507,14 @@ document.addEventListener('click', async (e) => {
 });
 document.addEventListener('click', (e) => { const b = e.target.closest('.mobnav [data-page]'); if (b) aller(b.dataset.page); });
 
+document.addEventListener('keydown', (e) => {
+  if (S.page !== 'messages' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const o = S.ordre||[], i = o.indexOf(S.sel);
+  if (e.key==='j' && o[i+1]) ouvrir(o[i+1], true);
+  else if (e.key==='k' && i>0) ouvrir(o[i-1], true);
+  else if (e.key==='e' && S.sel) terminer();
+  else if (e.key==='r' && S.sel) { const t=$('#draft'); if (t){ e.preventDefault(); t.focus(); } }
+});
 demarrer();
 </script>
 </body>
