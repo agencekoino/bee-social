@@ -40,11 +40,11 @@ select{height:40px;border:1px solid #E5E5E5;border-radius:999px;padding:0 16px;f
 .row{display:flex;gap:16px;align-items:stretch;flex:1 1 auto}
 .carte{background:#fff;border:1px solid #E5E5E5;border-radius:24px}
 .col{height:calc(100vh - 150px);min-height:560px;display:flex;flex-direction:column;overflow:hidden}
-.liste{flex:0 0 312px}
+.liste{flex:0 0 340px}
 .conv{flex:1 1 420px;min-width:0}
 aside{flex:0 1 320px;min-width:260px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;height:calc(100vh - 150px);min-height:560px}
 .tabs{display:flex;gap:4px;padding:12px;border-bottom:1px solid #E5E5E5}
-.tabs button{flex:1 1 0;border:0;border-radius:999px;height:36px;padding:0 8px;font-size:12px;font-weight:600;background:#F5F5F7;color:#333}
+.tabs button{flex:1 1 auto;border:0;border-radius:999px;height:36px;padding:0 10px;font-size:12px;white-space:nowrap;font-weight:600;background:#F5F5F7;color:#333}
 .tabs button[aria-selected=true]{background:#111;color:#fff;font-weight:700}
 .recherche{padding:8px 12px 0}
 .recherche input{width:100%;height:36px;border:1px solid #E5E5E5;border-radius:999px;padding:0 14px;font-size:14px}
@@ -173,11 +173,13 @@ function nettoyer(t){
   return x.trim();
 }
 function attente(d){ const h=(Date.now()-new Date(d))/3600e3; return h>48?'a2':h>24?'a1':''; }
+const ROBOT = /(uptimerobot|aliexpress|whatnot|apify|temu|shein|vinted\.|amazon|paypal|stripe|google|facebookmail|instagram|tiktok|klaviyo|shopify|sendcloud|mondialrelay|chronopost|colissimo|laposte|ovh|canva|notion|linkedin|zernio|metricool|semrush|no-?reply|ne-?pas-?repondre|notification|newsletter|mailer|marketing|news@|hello@|bonjour@(?!bee))/i;
+const robot = (m) => ROBOT.test(String(m.de_email||'')+' '+String(m.de_nom||''));
 const PRIO = {probleme:0, revendeur:1, suivi:2, facture:3, avant_achat:4, autre:5};
 function trier(l){
   if (S.vue!=='ouverts') return l;
   return [...l].sort((a,b)=>{ const pa=S.props[a.id], pb=S.props[b.id];
-    const ka=(pa?.sensible?-1:0)+(PRIO[a.categorie]??5), kb=(pb?.sensible?-1:0)+(PRIO[b.categorie]??5);
+    const ka=(robot(a)?20:0)+(pa?.sensible?-1:0)+(PRIO[a.categorie]??5), kb=(robot(b)?20:0)+(pb?.sensible?-1:0)+(PRIO[b.categorie]??5);
     return ka-kb || new Date(a.recu_le)-new Date(b.recu_le); });
 }
 const heure = (d) => d ? new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
@@ -362,15 +364,16 @@ function tagDe(m){
     if (p.auto) return `<span class="tag g">${p.prevu_le ? 'Prévue ' + new Date(p.prevu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : 'Gemini'}</span>`;
     return '<span class="tag j">À relire</span>';
   }
+  if (robot(m)) return '<span class="tag g">Auto</span>';
   if (m.categorie === 'revendeur') return '<span class="tag n">Pro</span>';
-  if (m.categorie === 'probleme') return '<span class="tag n">Urgent</span>';
+  if (m.categorie === 'probleme') return '<span class="tag n">Litige</span>';
   return '';
 }
 function rendreListe(){
   const tabs = $('#tabs'), it = $('#items'); if (!tabs) return;
   const c = S.compteurs || {};
   const nbG = Object.values(S.props).filter(p => p.statut==='proposee' && !p.sensible).length;
-  tabs.innerHTML = [['ouverts','À traiter',compteOuverts(),false],['gemini','Prêtes',nbG,true],['repondu','Faits',c.repondu,false],['archive','Archivés',c.archive,false]].map(([k,l,n,g]) => `<button role="tab" aria-selected="${g ? (S.vue==='ouverts'&&!!S.fileGemini) : (S.vue===k&&!(k==='ouverts'&&S.fileGemini))}" data-vue="${k}" class="one" ${g?'title="Réponses de Gemini prêtes à valider"':''}>${l}${n?' '+n:''}</button>`).join('');
+  tabs.innerHTML = [['ouverts','À traiter',compteOuverts(),false],['gemini','Prêtes',nbG,true],['repondu','Faits',0,false],['archive','Archives',0,false]].map(([k,l,n,g]) => `<button role="tab" aria-selected="${g ? (S.vue==='ouverts'&&!!S.fileGemini) : (S.vue===k&&!(k==='ouverts'&&S.fileGemini))}" data-vue="${k}" class="one" ${g?'title="Réponses de Gemini prêtes à valider"':''}>${l}${n?' '+n:''}</button>`).join('');
   tabs.querySelectorAll('button').forEach(b => b.onclick = () => { const k=b.dataset.vue; S.mob='list'; if (k==='gemini'){ S.fileGemini=true; if (S.vue!=='ouverts'){S.vue='ouverts'; return charger();} rendreListe(); const f=S.ordre?.[0]; if(f) ouvrir(f,true); return; } S.fileGemini=false; S.vue = k; charger(); });
   if (S.mails === null) { it.innerHTML = '<p class="vide">Chargement…</p>'; return; }
   let liste = S.net === 'all' || S.net === 'mail' ? S.mails : [];
