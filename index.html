@@ -43,8 +43,9 @@ select{height:40px;border:1px solid #E5E5E5;border-radius:999px;padding:0 16px;f
 .liste{flex:0 0 340px}
 .conv{flex:1 1 420px;min-width:0}
 aside{flex:0 1 320px;min-width:260px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;height:calc(100vh - 150px);min-height:560px}
-.tabs{display:flex;gap:4px;padding:12px;border-bottom:1px solid #E5E5E5}
-.tabs button{flex:1 1 auto;border:0;border-radius:999px;height:36px;padding:0 10px;font-size:12px;white-space:nowrap;font-weight:600;background:#F5F5F7;color:#333}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:12px;border-bottom:1px solid #E5E5E5}
+.tabs button{grid-column:span 2}.tabs button.moitie{grid-column:span 3}
+.tabs button{border:0;border-radius:999px;height:36px;padding:0 4px;font-size:12px;white-space:nowrap;font-weight:600;background:#F5F5F7;color:#333}
 .tabs button[aria-selected=true]{background:#111;color:#fff;font-weight:700}
 .recherche{padding:8px 12px 0}
 .recherche input{width:100%;height:36px;border:1px solid #E5E5E5;border-radius:999px;padding:0 14px;font-size:14px}
@@ -108,6 +109,16 @@ h3{margin:6px 0 0;font-size:14px;font-weight:700}
 .champ input{width:72px;height:40px;border:1px solid #E5E5E5;border-radius:12px;padding:0 10px;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:600;z-index:9}
 .mob{display:none}
+.res{display:flex;flex-direction:column;gap:12px}
+.res .carte{border-radius:20px;padding:16px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.res-t{display:flex;align-items:center;gap:12px;min-width:0}
+.res-post{font-size:12px;line-height:18px;color:#6B6B6B;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res-txt{font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.filtres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#fff;border:1px solid #E5E5E5;border-radius:999px;padding:4px;max-width:480px}
+.filtres button{border:0;border-radius:999px;height:36px;padding:0 4px;font-size:13px;font-weight:600;background:transparent;color:#333;white-space:nowrap}
+.filtres button[aria-selected=true]{background:#111;color:#fff;font-weight:700}
+.btn-stop{min-width:200px;border:1px solid #B42318;background:#fff;color:#B42318;border-radius:999px;height:44px;padding:0 24px;font-size:16px;font-weight:700;white-space:nowrap}
+.btn-stop.sur{background:#B42318;color:#fff}
 .age{flex:0 0 auto;font-size:12px;color:#6B6B6B}.age.a1{color:#8A6700;font-weight:700}.age.a2{color:#B42318;font-weight:700}
 .compteur{font-size:13px;color:#4A4A4A}.compteur b{color:#111}
 .dots{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#BDBDBD}
@@ -140,6 +151,9 @@ h1{font-size:26px}
 .mobnav button{flex:0 0 auto;border:1px solid #E5E5E5;background:#fff;border-radius:999px;height:36px;padding:0 14px;font-size:13px;font-weight:600}
 .mobnav button[aria-current=page]{background:#111;color:#fff;border-color:#111}
 .conv .fil{max-height:none}
+.c-tete{flex-wrap:wrap}.c-tete>div{flex:1 1 calc(100% - 60px) !important}
+.pill{white-space:normal;line-height:18px;padding:6px 12px;border-radius:16px}
+.top>div{min-width:0;max-width:100%}.top select{max-width:220px}
 aside{position:static;width:auto;box-shadow:none;padding:0;display:flex}
 .btn-client,.fermer-client{display:none !important}
 }
@@ -157,9 +171,11 @@ aside{position:static;width:auto;box-shadow:none;padding:0;display:flex}
 <script>
 'use strict';
 const API = 'https://eckiwsdwbueqrlsymjqh.supabase.co/functions/v1/social-api';
-const NETS = {mail:{label:'E-mail',abbr:'@',color:'#8A6700'},ig:{label:'Instagram',abbr:'IG',color:'#C13584'},fb:{label:'Facebook',abbr:'FB',color:'#1877F2'},tt:{label:'TikTok',abbr:'TT',color:'#111'},pi:{label:'Pinterest',abbr:'P',color:'#C8102E'},x:{label:'X',abbr:'X',color:'#4A4A4A'},th:{label:'Threads',abbr:'TH',color:'#4A4A4A'},wa:{label:'WhatsApp',abbr:'WA',color:'#1E7F45'}};
-const CAT = {probleme:'Litige',suivi:'Suivi colis',avant_achat:'Avant achat',revendeur:'Pro',facture:'Facture',autre:'',reponse:''};
-const S = {page:'messages', vue:'ouverts', net:'all', q:'', mails:null, sel:null, data:null, prop:null, props:{}, drafts:{}, notes:null, noteDraft:'', client:undefined, etat:null, reglages:null, saved:[], sigOpen:false, toutVoir:false, mob:'list', envoi:false, analyse:null, liens:[], filtreRep:'', clientOuvert:false};
+const NETS = {mail:{label:'E-mail',abbr:'@',color:'#8A6700'},ig:{label:'Instagram',abbr:'IG',color:'#C13584'},fb:{label:'Facebook',abbr:'FB',color:'#1877F2'},tt:{label:'TikTok',abbr:'TT',color:'#111'},pi:{label:'Pinterest',abbr:'P',color:'#C8102E'},x:{label:'X',abbr:'X',color:'#4A4A4A'},th:{label:'Threads',abbr:'TH',color:'#4A4A4A'},yt:{label:'YouTube',abbr:'YT',color:'#C4302B'},wa:{label:'WhatsApp',abbr:'WA',color:'#1E7F45'}};
+const API_MACHINE = API.replace('social-api','social-machine');
+const RES = {instagram:'ig',facebook:'fb',tiktok:'tt',threads:'th',youtube:'yt'};
+const CAT = {retour:'Retour',probleme:'Litige',suivi:'Suivi colis',avant_achat:'Avant achat',revendeur:'Pro',facture:'Facture',autre:'',reponse:''};
+const S = {page:'messages', vue:'ouverts', net:'all', q:'', mails:null, sel:null, data:null, prop:null, props:{}, drafts:{}, notes:null, noteDraft:'', client:undefined, etat:null, reglages:null, saved:[], sigOpen:false, toutVoir:false, mob:'list', envoi:false, analyse:null, liens:[], filtreRep:'', clientOuvert:false, fileRetours:false, nbRetours:0, machine:null, resVue:'a_traiter', res:null, resTextes:{}, resEnvoi:null, confirmeArret:false};
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -175,7 +191,7 @@ function nettoyer(t){
 function attente(d){ const h=(Date.now()-new Date(d))/3600e3; return h>48?'a2':h>24?'a1':''; }
 const ROBOT = /(uptimerobot|aliexpress|whatnot|apify|temu|shein|vinted\.|amazon|paypal|stripe|google|facebookmail|instagram|tiktok|klaviyo|shopify|sendcloud|mondialrelay|chronopost|colissimo|laposte|ovh|canva|notion|linkedin|zernio|metricool|semrush|no-?reply|ne-?pas-?repondre|notification|newsletter|mailer|marketing|news@|hello@|bonjour@(?!bee))/i;
 const robot = (m) => ROBOT.test(String(m.de_email||'')+' '+String(m.de_nom||''));
-const PRIO = {probleme:0, revendeur:1, suivi:2, facture:3, avant_achat:4, autre:5};
+const PRIO = {retour:-2, probleme:0, revendeur:1, suivi:2, facture:3, avant_achat:4, autre:5};
 function trier(l){
   if (S.vue!=='ouverts') return l;
   return [...l].sort((a,b)=>{ const pa=S.props[a.id], pb=S.props[b.id];
@@ -183,16 +199,17 @@ function trier(l){
     return ka-kb || new Date(a.recu_le)-new Date(b.recu_le); });
 }
 const heure = (d) => d ? new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
-function toast(t){ const e=document.createElement('div'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
+function toast(t){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const e=document.createElement('div'); e.setAttribute('role','status'); e.className='toast'; e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),2600); }
 
 async function jeton(){ try { return await shopify.idToken(); } catch(e){ return ''; } }
-async function appel(action, params={}, ia=false){
-  const r = await fetch(API + (ia ? '?f=ia' : ''), {method:'POST', headers:{'content-type':'application/json','x-jeton-shopify': await jeton()}, body: JSON.stringify({action, ...params})});
+async function appel(action, params={}, ia=false, machine=false){
+  const r = await fetch(machine ? API_MACHINE : API + (ia ? '?f=ia' : ''), {method:'POST', headers:{'content-type':'application/json','x-jeton-shopify': await jeton()}, body: JSON.stringify({action, ...params})});
   const j = await r.json().catch(()=>({erreur:'Réponse illisible du serveur.'}));
   if (!r.ok || j.erreur) { const e = new Error(j.erreur || 'Erreur ' + r.status); e.code = j.code; throw e; }
   return j;
 }
 const appelIa = (a,p) => appel(a,p,true);
+const appelM = (a,p) => appel(a,p,false,true);
 
 /* ---------- Données ---------- */
 async function demarrer(){
@@ -205,8 +222,10 @@ async function demarrer(){
   if (!S.etat.nom) return choisirNom();
   appelIa('reglages').then(r => { S.reglages = r.reglages; S.estJules = r.estJules; rendre(); }).catch(()=>{});
   appel('reponses_types').then(r => { S.saved = (r.reponses||[]).filter(x => x.statut === 'validee'); S.toutesReponses = r.reponses||[]; if (S.page==='messages') rendreReponse(); }).catch(()=>{});
+  chargerMachine();
   await charger();
 }
+async function chargerMachine(){ try { S.machine = await appelM('etat'); } catch(e){ S.machine = null; } rendreMenu(); if (S.page==='reglages' || S.page==='reseaux' || S.machine?.arret_urgence) rendre(); }
 function choisirNom(){
   $('#main').innerHTML = `<div class="carte bloc" style="max-width:480px"><p class="eyebrow">Bienvenue</p><b style="font-size:18px">Qui utilise Bee Social sur ce compte ?</b><div style="display:flex;gap:8px;flex-wrap:wrap">${(S.etat.equipe||['Jules','Mathieu']).map(n=>`<button class="btn2" data-nom="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
   document.querySelectorAll('[data-nom]').forEach(b => b.onclick = async () => { await appel('moi',{nom:b.dataset.nom}); demarrer(); });
@@ -214,7 +233,8 @@ function choisirNom(){
 async function charger(garder){
   S.mails = null; if (S.page==='messages') rendre();
   try {
-    const r = await appel('mails', {filtre: S.vue, q: S.q || undefined});
+    const retours = S.vue==='ouverts' && S.fileRetours;
+    const r = await appel('mails', {filtre: S.vue, q: S.q || undefined, categorie: retours ? 'retour' : undefined});
     S.mails = r.mails || []; S.compteurs = r.compteurs || {};
     if (!garder || !S.mails.find(m => m.id === S.sel)) S.sel = S.mails[0]?.id ?? null;
     const ids = S.mails.slice(0,200).map(m => m.id);
@@ -222,6 +242,10 @@ async function charger(garder){
   } catch(e){ S.mails = []; toast(e.message); }
   rendre();
   if (S.sel) ouvrir(S.sel, true);
+  compterRetours();
+}
+async function compterRetours(){
+  try { const r = await appel('mails', {filtre:'ouverts', categorie:'retour'}); S.nbRetours = (r.mails||[]).length; if (S.page==='messages') rendreListe(); } catch(e){}
 }
 async function ouvrir(id, sansVue){
   S.sel = id; S.data = null; S.prop = null; S.client = undefined; S.notes = null; S.toutVoir = false; S.liens = []; S.clientOuvert = false;
@@ -285,14 +309,14 @@ async function envoyer(){
   try {
     await appel('repondre',{id, texte});
     appelIa('ecartee',{id}).catch(()=>{});
-    delete S.drafts[id]; toast('Réponse envoyée depuis bonjour@');
+    delete S.drafts[id]; toast('Réponse envoyée depuis bonjour@'); compterRetours();
     const i = (S.ordre||[]).indexOf(id); S.mails = S.mails.filter(m => m.id !== id); S.sel = (S.ordre||[]).filter(x=>x!==id)[Math.max(0,i)] ?? S.mails[0]?.id ?? null; S.envoi = false;
     rendre(); if (S.sel) ouvrir(S.sel, true);
   } catch(e){ S.envoi = false; rendreReponse(); toast(e.message); }
 }
 async function terminer(){
   const id = S.sel;
-  try { await appel('maj_mail',{id, statut: S.vue === 'archive' ? 'a_traiter' : 'archive'}); toast(S.vue === 'archive' ? 'Remis à traiter' : 'Classé sans réponse');
+  try { await appel('maj_mail',{id, statut: S.vue === 'archive' ? 'a_traiter' : 'archive'}); toast(S.vue === 'archive' ? 'Remis à traiter' : 'Classé sans réponse'); compterRetours();
     const i = (S.ordre||[]).indexOf(id); S.mails = S.mails.filter(m => m.id !== id); S.sel = (S.ordre||[]).filter(x=>x!==id)[Math.max(0,i)] ?? S.mails[0]?.id ?? null; rendre(); if (S.sel) ouvrir(S.sel, true);
   } catch(e){ toast(e.message); }
 }
@@ -309,16 +333,18 @@ async function ajouterNote(){
 /* ---------- Rendu ---------- */
 function compteOuverts(){ return (S.compteurs?.a_traiter||0) + (S.compteurs?.en_cours||0); }
 function rendreMenu(){
-  const items = [['messages','Messages', S.etat ? (S.etat.compteurs?.aTraiter||0) : 0],['analyse','Analyse',0],['reponses','Réponses enregistrées',0],['reglages','Réglages',0]];
+  const items = [['messages','Messages', S.etat ? (S.etat.compteurs?.aTraiter||0) : 0],['reseaux','Commentaires', S.machine?.comptes?.commentaires_a_traiter||0],['analyse','Analyse',0],['reponses','Réponses enregistrées',0],['reglages','Réglages',0]];
   $('#menu').innerHTML = items.map(([k,l,n]) => `<button data-page="${k}" ${S.page===k?'aria-current="page"':''}><span class="one">${l}</span>${n?`<span class="pastille">${n}</span>`:''}</button>`).join('');
   $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => aller(b.dataset.page));
   const s = S.etat?.synchro;
-  const canaux = [['E-mail bonjour@', s && s.ok === false ? 'ko' : 'ok'],['Instagram',''],['Facebook',''],['WhatsApp',''],['Threads',''],['X',''],['TikTok','']];
+  const cnx = Object.fromEntries((S.machine?.connexions?.comptes||[]).map(c => [c.reseau, c.ok ? 'ok' : 'ko']));
+  const canaux = [['E-mail bonjour@', s && s.ok === false ? 'ko' : 'ok'],['Instagram',cnx.instagram||''],['Facebook',cnx.facebook||''],['Threads',cnx.threads||''],['TikTok',cnx.tiktok||''],['YouTube',cnx.youtube||''],['WhatsApp','']];
   $('#sidefoot').innerHTML = `<div class="dots" aria-label="État des canaux">${canaux.map(([n,e])=>`<span><i class="${e}" aria-hidden="true"></i>${n}${e==='ko'?' · en panne':e?'':' · à relier'}</span>`).join('')}</div>`;
   return items;
 }
 function mobNav(items){ return `<div class="mobnav mob">${items.map(([k,l])=>`<button data-page="${k}" ${S.page===k?'aria-current="page"':''}>${l}</button>`).join('')}</div>`; }
-function aller(p){ S.page = p; if (p==='analyse' && !S.analyse) chargerAnalyse(false); rendre(); }
+function aller(p){ S.page = p; S.confirmeArret = false; if (p==='analyse' && !S.analyse) chargerAnalyse(false); if (p==='reseaux' && !S.res) chargerReseaux(); rendre(); }
+async function chargerReseaux(vue){ if (vue) S.resVue = vue; const v = S.resVue; S.res = null; rendre(); try { const r = await appelM('liste',{filtre:v}); if (S.resVue===v) S.res = r.messages||[]; } catch(e){ if (S.resVue===v) S.res = []; toast(e.message); } if (S.page==='reseaux') rendre(); }
 async function chargerAnalyse(force){ S.analyseCharge = true; rendre(); try { const r = await appel('analyse',{force}); S.analyse = r.analyse; } catch(e){ toast(e.message); } S.analyseCharge = false; if (S.page==='analyse') rendre(); }
 
 function rendre(){
@@ -327,11 +353,13 @@ function rendre(){
   if (S.page === 'reglages') { m.innerHTML = mobNav(items) + pageReglages(); lierReglages(); return; }
   if (S.page === 'analyse') { m.innerHTML = mobNav(items) + pageAnalyse(); const b=$('#relancer'); if (b) b.onclick=()=>chargerAnalyse(true); return; }
   if (S.page === 'reponses') { m.innerHTML = mobNav(items) + pageReponses(); return; }
+  if (S.page === 'reseaux') { m.innerHTML = mobNav(items) + bandeauArret() + pageReseaux(); lierReseaux(); return; }
   const sync = S.etat?.synchro;
   m.innerHTML = `
   <div class="mob" style="align-items:center;justify-content:space-between;gap:8px"><span style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="#111" stroke-width="3"/></svg>Bee Social</span><span class="one" style="font-size:12px;color:#6B6B6B">${esc(S.etat?.nom||'')}</span></div>
   ${mobNav(items)}
   <header class="top ${S.mob==='conv'?'m-hide':''}" id="tete"></header>
+  ${bandeauArret()}
   ${sync && sync.ok === false ? `<div class="alerte"><b>La relève de bonjour@ est en panne.</b> ${esc(sync.erreur||'')} Les nouveaux e-mails n'arrivent plus : mettez à jour le mot de passe de bonjour@ dans Supabase (secret BONJOUR_MAIL_PASSWORD).</div>` : ''}
   <div class="row">
     <section class="carte col liste ${S.mob==='conv'?'m-hide':''}" aria-label="Conversations">
@@ -359,6 +387,7 @@ function rendreTete(){
 function tagDe(m){
   const p = S.props[m.id];
   if (S.vue !== 'ouverts') return '';
+  if (m.categorie === 'retour') return '<span class="tag n">Retour</span>';
   if (p && p.statut === 'proposee') {
     if (p.sensible) return '<span class="tag n">Urgent</span>';
     if (p.auto) return `<span class="tag g">${p.prevu_le ? 'Prévue ' + new Date(p.prevu_le).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) : 'Gemini'}</span>`;
@@ -373,14 +402,14 @@ function rendreListe(){
   const tabs = $('#tabs'), it = $('#items'); if (!tabs) return;
   const c = S.compteurs || {};
   const nbG = Object.values(S.props).filter(p => p.statut==='proposee' && !p.sensible).length;
-  tabs.innerHTML = [['ouverts','À traiter',compteOuverts(),false],['gemini','Prêtes',nbG,true],['repondu','Faits',0,false],['archive','Archives',0,false]].map(([k,l,n,g]) => `<button role="tab" aria-selected="${g ? (S.vue==='ouverts'&&!!S.fileGemini) : (S.vue===k&&!(k==='ouverts'&&S.fileGemini))}" data-vue="${k}" class="one" ${g?'title="Réponses de Gemini prêtes à valider"':''}>${l}${n?' '+n:''}</button>`).join('');
-  tabs.querySelectorAll('button').forEach(b => b.onclick = () => { const k=b.dataset.vue; S.mob='list'; if (k==='gemini'){ S.fileGemini=true; if (S.vue!=='ouverts'){S.vue='ouverts'; return charger();} rendreListe(); const f=S.ordre?.[0]; if(f) ouvrir(f,true); return; } S.fileGemini=false; S.vue = k; charger(); });
+  tabs.innerHTML = [['ouverts','À traiter',compteOuverts(),false],['retours','Retours',S.nbRetours,false],['gemini','Prêtes',nbG,true],['repondu','Faits',0,false],['archive','Archives',0,false]].map(([k,l,n,g]) => `<button role="tab" aria-selected="${g ? (S.vue==='ouverts'&&!!S.fileGemini) : k==='retours' ? (S.vue==='ouverts'&&S.fileRetours) : (S.vue===k&&!(k==='ouverts'&&(S.fileGemini||S.fileRetours)))}" data-vue="${k}" class="one${k==='repondu'||k==='archive'?' moitie':''}" ${g?'title="Réponses de Gemini prêtes à valider"':k==='retours'?'title="Demandes de retour, de remboursement ou de rétractation"':''}>${l}${n?' '+n:''}</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b => b.onclick = () => { const k=b.dataset.vue; S.mob='list'; if (k==='retours'){ S.fileRetours=true; S.fileGemini=false; S.vue='ouverts'; return charger(); } const venaitDesRetours=S.fileRetours; S.fileRetours=false; if (k==='gemini'){ S.fileGemini=true; if (S.vue!=='ouverts'||venaitDesRetours){S.vue='ouverts'; return charger();} rendreListe(); const f=S.ordre?.[0]; if(f) ouvrir(f,true); return; } S.fileGemini=false; S.vue = k; charger(); });
   if (S.mails === null) { it.innerHTML = '<p class="vide">Chargement…</p>'; return; }
   let liste = S.net === 'all' || S.net === 'mail' ? S.mails : [];
   if (S.vue === 'ouverts' && S.fileGemini) liste = liste.filter(m => S.props[m.id]?.statut === 'proposee' && !S.props[m.id]?.sensible);
   liste = trier(liste);
   S.ordre = liste.map(m => m.id);
-  if (!liste.length) { it.innerHTML = `<p class="vide">${S.net !== 'all' && S.net !== 'mail' ? NETS[S.net].label + ' n\'est pas encore relié à Bee Social.' : (S.vue==='ouverts' ? 'Boîte à jour : rien à traiter.' : 'Aucun message ici.')}</p>`; return; }
+  if (!liste.length) { it.innerHTML = `<p class="vide">${S.net !== 'all' && S.net !== 'mail' ? NETS[S.net].label + ' n\'est pas encore relié à Bee Social.' : (S.vue==='ouverts' ? (S.fileRetours ? 'Aucune demande de retour à traiter.' : 'Boîte à jour : rien à traiter.') : 'Aucun message ici.')}</p>`; return; }
   it.innerHTML = liste.map(m => { const n = NETS.mail, nom = m.de_nom || m.de_email || '?';
     return `<button class="item" data-id="${m.id}" aria-current="${m.id===S.sel}"><span class="av" aria-hidden="true">${esc(nom.slice(0,1).toUpperCase())}<i style="background:${n.color}">${n.abbr}</i></span><span class="it-txt"><span class="it-l1"><span class="one it-nom">${esc(nom)}</span><span class="age ${S.vue==='ouverts'?attente(m.recu_le):''}">${quand(m.recu_le)}</span></span><span class="one it-ap">${esc(m.sujet || m.extrait || '')}</span></span>${tagDe(m)}</button>`; }).join('');
   it.querySelectorAll('.item').forEach(b => b.onclick = () => ouvrir(Number(b.dataset.id)));
@@ -420,7 +449,7 @@ function rendreReponse(){
   <textarea id="draft" rows="4" placeholder="Écrivez votre réponse ou choisissez une réponse enregistrée.">${esc(draft)}</textarea>
   <div class="chips" role="group" aria-label="Réponses enregistrées">${S.saved.length ? `<input class="cherche-rep" id="filtrerep" placeholder="Chercher une réponse" value="${esc(S.filtreRep)}">` + S.saved.map((q,i)=>[q,i]).filter(([q])=>!S.filtreRep || (q.titre+' '+q.corps+' '+(q.categorie||'')).toLowerCase().includes(S.filtreRep.toLowerCase())).sort((a,b)=>String(a[0].categorie||'').localeCompare(String(b[0].categorie||''))).map(([q,i])=>`<button data-q="${i}" title="${esc(q.corps)}">${esc(q.titre)}</button>`).join('') : '<span style="font-size:12px;color:#6B6B6B;line-height:36px">Les réponses enregistrées apparaissent ici une fois validées (menu Réponses enregistrées).</span>'}</div>
   <div class="sig"><div class="lab"><span class="one" style="font-size:14px"><b>Signature Bee Wholesale</b> ajoutée à l'envoi</span><button class="lien" id="sigbtn">${S.sigOpen?'Masquer':'Voir'}</button></div>${S.sigOpen ? `<pre>${esc(sig || "L'équipe Bee Wholesale")}</pre>` : ''}</div>
-  <div class="bas"><button class="switch" role="switch" aria-checked="${!!(p&&p.auto)}" id="auto"><span aria-hidden="true"></span>Laisser Gemini répondre seul</button>
+  <div class="bas">${m.categorie==='retour' ? '<span style="font-size:14px;color:#4A4A4A">Demande de retour : toujours traitée par l\'équipe.</span>' : `<button class="switch" role="switch" aria-checked="${!!(p&&p.auto)}" id="auto"><span aria-hidden="true"></span>Laisser Gemini répondre seul</button>`}
   <button class="btn1" id="envoyer" title="${S.etat?.motDePasse ? 'Ctrl + Entrée' : 'Mot de passe de bonjour@ manquant dans Supabase'}" ${S.envoi || draft.trim().length < 5 || !S.etat?.motDePasse ? 'disabled' : ''}>${S.envoi ? 'Envoi…' : 'Envoyer'}</button></div>`;
   const ta = $('#draft');
   ta.oninput = () => { S.drafts[id] = ta.value; $('#envoyer').disabled = S.envoi || ta.value.trim().length < 5 || !S.etat?.motDePasse; };
@@ -429,7 +458,7 @@ function rendreReponse(){
   const rp = $('#reprendre'); if (rp) rp.onclick = () => { S.drafts[id] = p.texte; rendreReponse(); };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = S.saved[b.dataset.q]; let t = String(q.corps||'').split('{prenom}').join(prenom(m)).split('{commande}').join(m.commande||'').replace(/ +!/g,' !').replace(/  +/g,' '); const cur = S.drafts[id]||''; S.drafts[id] = cur ? cur.replace(/\s*$/,'') + '\n\n' + t : t; rendreReponse(); });
   $('#sigbtn').onclick = () => { S.sigOpen = !S.sigOpen; rendreReponse(); };
-  $('#auto').onclick = basculerAuto;
+  const bAuto = $('#auto'); if (bAuto) bAuto.onclick = basculerAuto;
   $('#envoyer').onclick = envoyer;
 }
 function rendreClient(){
@@ -476,20 +505,59 @@ function pageReglages(){
     <div class="ligne"><div><b>Délai avant réponse</b><div style="font-size:14px;color:#4A4A4A">Un délai tiré au hasard dans cet intervalle, pour chaque message.</div></div><div class="champ"><input id="r-min" type="number" min="1" max="600" value="${r.delai_min}" ${j?'':'disabled'}> à <input id="r-max" type="number" min="1" max="1440" value="${r.delai_max}" ${j?'':'disabled'}> min</div></div>
     ${j ? '<div><button class="btn1" id="r-save">Enregistrer</button></div>' : '<span style="font-size:14px;color:#6B6B6B">Seul Jules change ces réglages.</span>'}
   </div>
+  ${blocMachine()}
   <div class="carte bloc"><h2 class="eyebrow">Canaux</h2>
     <div class="ligne"><span><b>E-mail</b> · bonjour@bee-wholesale.com</span><span class="badge ${S.etat?.synchro?.ok===false?'no':'ok'}">${S.etat?.synchro?.ok===false?'Relève en panne':'Relié'}</span></div>
-    <div class="ligne"><span><b>Instagram et Facebook</b> · via Zernio (gratuit)</span><span class="badge no">À relier</span></div>
-    <div class="ligne"><span><b>TikTok</b> · messages privés fermés aux outils en Europe</span><span class="badge no">Réponse auto dans TikTok</span></div>
-    <div class="ligne"><span><b>WhatsApp, X, Threads, Pinterest</b></span><span class="badge no">À relier</span></div>
+    ${[['instagram','Instagram','commentaires et messages privés'],['facebook','Facebook','commentaires et messages privés'],['threads','Threads','commentaires'],['tiktok','TikTok','commentaires, messages privés fermés aux outils en Europe'],['youtube','YouTube','commentaires']].map(([k,l,d])=>{ const c=(S.machine?.connexions?.comptes||[]).find(x=>x.reseau===k); return `<div class="ligne"><span style="flex:1 1 200px;min-width:0"><b>${l}</b> · ${d}</span><span class="badge ${c?.ok?'ok':'no'}">${c ? (c.ok?'Relié':'À reconnecter') : 'Non lu'}</span></div>`; }).join('')}
+    <div class="ligne"><span><b>WhatsApp</b></span><span class="badge no">Plus tard</span></div>
   </div></div>`;
 }
+function bandeauArret(){ return S.machine?.arret_urgence ? `<div class="alerte" role="alert"><b>Tout est arrêté.</b> Plus aucun mail, commentaire, message ou vidéo ne part${S.machine.change_par ? ', à la demande de ' + esc(S.machine.change_par) : ''}. Jules peut relancer dans Réglages.</div>` : ''; }
+function blocMachine(){
+  const M = S.machine;
+  if (!M) return '<div class="carte bloc"><h2 class="eyebrow">Arrêt d\'urgence</h2><span style="font-size:14px;color:#6B6B6B">État de la machine indisponible pour l\'instant.</span></div>';
+  const O = [['mails_seuls','Mails sans relecture'],['commentaires','Réponses aux commentaires'],['messages_prives','Réponses aux messages privés'],['videos','Vidéos']];
+  return `<div class="carte bloc"><h2 class="eyebrow">Arrêt d'urgence</h2>
+    <div class="ligne"><div style="flex:1 1 260px;min-width:0"><b>${M.arret_urgence ? 'Tout est arrêté' : 'La machine est en route'}</b><div style="font-size:14px;color:#4A4A4A;line-height:1.45">${M.arret_urgence ? 'Rien ne part, même les réponses relues.' + (M.change_par ? ' Arrêté par ' + esc(M.change_par) + ', ' + heure(M.change_le) + '.' : '') : 'Le bouton coupe tout en quelques secondes : mails de Bee Social, commentaires, messages privés et vidéos.'}</div></div>
+    ${M.arret_urgence ? (S.estJules ? '<button class="btn-n" id="relance">Relancer</button>' : '<span class="badge no">Seul Jules relance</span>') : `<button class="btn-stop ${S.confirmeArret?'sur':''}" id="stop">${S.confirmeArret ? 'Confirmer l\'arrêt' : 'Tout arrêter'}</button>`}</div>
+    ${O.map(([k,l])=>`<div class="ligne"><span>${l}</span><span class="badge ${M.ouvert?.[k] && !M.arret_urgence ? 'ok':'no'}">${M.ouvert?.[k] && !M.arret_urgence ? 'Ouvert':'Fermé'}</span></div>`).join('')}
+    ${(M.pannes||[]).length ? `<div class="alerte"><b>${M.pannes.length} panne${M.pannes.length>1?'s':''} :</b> ${M.pannes.map(p=>esc(p.code.replace(/_/g,' ')) + (p.detail ? ' (' + esc(p.detail) + ')' : '')).join(', ')}.</div>` : ''}</div>`;
+}
+async function basculerArret(arret){ try { await appelM('arret',{arret}); S.confirmeArret = false; toast(arret ? 'Tout est arrêté' : 'Machine relancée'); await chargerMachine(); rendre(); } catch(e){ toast(e.message); } }
+function pageReseaux(){
+  const L = S.res, M = S.machine, onglets = [['a_traiter','À traiter'],['repondu','Faits'],['ignore','Sans réponse']];
+  const prives = (L||[]).filter(x=>x.type==='message_prive'), comms = (L||[]).filter(x=>x.type!=='message_prive');
+  const carte = (x) => {
+    const n = NETS[RES[x.reseau]] || {label:x.reseau,abbr:'?',color:'#4A4A4A'}, prive = x.type==='message_prive';
+    const tard = prive && x.repondre_avant && new Date(x.repondre_avant) < new Date(), ferme = !M || M.arret_urgence || !M.ouvert?.[prive?'messages_prives':'commentaires'];
+    const t = S.resTextes[x.id] ?? x.proposition ?? '', ouvert = S.resVue==='a_traiter';
+    return `<article class="carte" data-res="${x.id}"><div class="res-t"><span class="av" aria-hidden="true">${esc((x.auteur||'?').slice(0,1).toUpperCase())}<i style="background:${n.color}">${n.abbr}</i></span><div style="flex:1 1 auto;min-width:0"><div class="one" style="font-size:14px;font-weight:700">${esc(x.auteur||'Sans nom')}</div><div class="one" style="font-size:12px;color:#6B6B6B">${n.label} · ${quand(x.publie_le)}</div></div>${ouvert && x.sensible ? '<span class="tag n">À vérifier</span>' : ''}${ouvert && tard ? '<span class="tag g">Plus de 24 h</span>' : ''}</div>
+    ${!prive && x.post_texte ? `<div class="res-post">Sous : ${esc(x.post_texte)}</div>` : ''}
+    <div class="res-txt">${esc(x.texte)}</div>
+    ${ouvert ? (tard ? '<div class="note">Instagram et Facebook ferment les réponses des outils après 24 h. Répondez depuis l\'application.</div>' : `<div class="lab"><label for="rt-${x.id}">${x.proposition && t===x.proposition ? 'Réponse proposée, à relire' : 'Votre réponse'}</label></div><textarea id="rt-${x.id}" rows="3" placeholder="${x.raison ? esc(x.raison) : 'Écrivez votre réponse.'}">${esc(t)}</textarea>${x.erreur ? `<div class="note"><span><b>Pas encore partie.</b> ${esc(x.erreur)}</span></div>` : ''}`)
+      : x.reponse_finale ? `<div class="note"><span><b>Répondu${x.repondu_par ? ' par ' + esc(x.repondu_par) : ''}.</b> ${esc(x.reponse_finale)}</span></div>` : x.raison ? `<div class="res-post">${esc(x.raison)}</div>` : ''}
+    <div class="bas"><div class="actions3">${x.url ? `<a href="${esc(/^https:\/\//.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Voir sur ${n.label}</a>` : ''}</div><div class="actions3">${S.resVue!=='repondu' ? `<button class="btn2" data-res-ign="${x.id}">${ouvert ? 'Sans réponse' : 'Remettre à traiter'}</button>` : ''}${ouvert && !tard ? `<button class="btn-n" data-res-env="${x.id}" ${ferme || S.resEnvoi===x.id || t.trim().length<2 ? 'disabled' : ''}>${S.resEnvoi===x.id ? 'Envoi…' : 'Envoyer'}</button>` : ''}</div></div></article>`; };
+  return `<div class="page" style="padding:0;max-width:760px"><div><h1>Commentaires</h1><p class="sous">Commentaires et messages privés d'Instagram, Facebook, Threads, TikTok et YouTube.</p></div>
+  <div class="filtres" role="tablist" aria-label="Statut">${onglets.map(([k,l])=>`<button role="tab" aria-selected="${S.resVue===k}" data-res-vue="${k}">${l}</button>`).join('')}</div>
+  ${M && !M.arret_urgence && S.resVue==='a_traiter' && !(M.ouvert?.commentaires && M.ouvert?.messages_prives) ? '<div class="note">Les envois sont encore fermés : relisez et corrigez, rien ne part.</div>' : ''}
+  ${L===null ? '<p class="vide">Chargement…</p>' : !L.length ? `<p class="vide">${S.resVue==='a_traiter' ? 'Rien à traiter.' : 'Aucun message ici.'}</p>` : `<div class="res">${prives.length ? `<h2 class="eyebrow">Messages privés · ${prives.length}</h2>${prives.map(carte).join('')}` : ''}${comms.length ? `<h2 class="eyebrow">Commentaires · ${comms.length}</h2>${comms.map(carte).join('')}` : ''}</div>`}</div>`;
+}
+function lierReseaux(){
+  document.querySelectorAll('[data-res-vue]').forEach(b => b.onclick = () => chargerReseaux(b.dataset.resVue));
+  document.querySelectorAll('.res textarea').forEach(t => t.oninput = () => { const id = Number(t.id.slice(3)); S.resTextes[id] = t.value; const x = S.res.find(y=>y.id===id), b = document.querySelector(`[data-res-env="${id}"]`), M = S.machine; if (b) b.disabled = !M || M.arret_urgence || !M.ouvert?.[x.type==='message_prive'?'messages_prives':'commentaires'] || t.value.trim().length<2; });
+  const retirer = (id) => { S.res = S.res.filter(y=>y.id!==id); delete S.resTextes[id]; S.resEnvoi = null; rendre(); chargerMachine(); };
+  document.querySelectorAll('[data-res-ign]').forEach(b => b.onclick = async () => { const id = Number(b.dataset.resIgn), ouvert = S.resVue==='a_traiter'; try { await appelM(ouvert ? 'ignorer' : 'remettre',{id}); toast(ouvert ? 'Classé sans réponse' : 'Remis à traiter'); retirer(id); } catch(e){ toast(e.message); } });
+  document.querySelectorAll('[data-res-env]').forEach(b => b.onclick = async () => { const id = Number(b.dataset.resEnv), x = S.res.find(y=>y.id===id); if (S.resEnvoi) return; const texte = (S.resTextes[id] ?? x.proposition ?? '').trim(), y = scrollY; S.resEnvoi = id; rendre(); scrollTo(0,y); try { await appelM('repondre',{id, texte}); toast('Réponse envoyée'); retirer(id); } catch(e){ S.resEnvoi = null; x.erreur = e.message; rendre(); toast(e.message); } scrollTo(0,y); });
+}
 function lierReglages(){
+  const st = $('#stop'); if (st) st.onclick = () => { if (S.confirmeArret) return basculerArret(true); S.confirmeArret = true; const y = scrollY; rendre(); scrollTo(0,y); $('#stop').focus(); };
+  const rl = $('#relance'); if (rl) rl.onclick = () => basculerArret(false);
   const a = $('#r-actif'); if (!a || !S.estJules) return;
   a.onclick = () => { a.setAttribute('aria-checked', a.getAttribute('aria-checked') !== 'true'); a.lastChild.textContent = a.getAttribute('aria-checked')==='true' ? 'Activé' : 'Désactivé'; };
   $('#r-save').onclick = async () => { try { const r = await appelIa('regler',{actif:a.getAttribute('aria-checked')==='true', debut:$('#r-debut').value, fin:$('#r-fin').value, delai_min:$('#r-min').value, delai_max:$('#r-max').value}); S.reglages = r.reglages; toast('Réglages enregistrés'); rendre(); } catch(e){ toast(e.message); } };
 }
 function pageAnalyse(){
-  const A = S.analyse, CATL = {probleme:'Erreurs, retours, litiges',suivi:'Suivi de colis',avant_achat:'Questions avant achat',revendeur:'Revendeurs, pros',facture:'Factures, TVA',autre:'Autres'};
+  const A = S.analyse, CATL = {retour:'Demandes de retour',probleme:'Erreurs, retours, litiges',suivi:'Suivi de colis',avant_achat:'Questions avant achat',revendeur:'Revendeurs, pros',facture:'Factures, TVA',autre:'Autres'};
   if (!A) return `<div class="page"><h1>Analyse</h1><p class="vide">${S.analyseCharge ? 'Gemini lit les messages des 60 derniers jours…' : 'Chargement…'}</p></div>`;
   const cats = Object.entries(A.par_categorie||{}).filter(([k])=>CATL[k]).sort((a,b)=>b[1]-a[1]); const max = Math.max(1,...cats.map(c=>c[1]));
   const forts = (A.sujets||[]).filter(x => Number(x.nombre) >= (A.seuil||10)), autres = (A.sujets||[]).filter(x => Number(x.nombre) < (A.seuil||10));
